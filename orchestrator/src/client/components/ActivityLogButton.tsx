@@ -1,4 +1,12 @@
+import { JobActionProgressToast } from "@client/components/JobActionProgressToast";
 import { useActivityLog } from "@client/hooks/useActivityLog";
+import {
+  getJobActionBatchSnapshots,
+  subscribeToJobActionBatches,
+} from "@client/lib/job-action-batches";
+import { jobActionLabel } from "@client/lib/job-action-labels";
+import { showJobActionProgress } from "@client/lib/job-action-progress-visibility";
+import type { JobActionBatchSnapshot } from "@shared/types";
 import type {
   ActivityLogEntry,
   ActivityLogKind,
@@ -13,7 +21,7 @@ import {
   XCircle,
 } from "lucide-react";
 import type React from "react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
@@ -84,6 +92,7 @@ const ActivityLogSheet: React.FC<ActivityLogSheetProps> = ({
   onClear,
 }) => {
   const reversed = [...entries].reverse();
+  const runningBatches = useRunningJobActionBatches();
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
@@ -105,6 +114,40 @@ const ActivityLogSheet: React.FC<ActivityLogSheetProps> = ({
           </SheetHeader>
 
           <Separator className="my-4" />
+
+          {runningBatches.length > 0 && (
+            <div className="mb-4 flex flex-col gap-2">
+              <div className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+                Running
+              </div>
+              {runningBatches.map((batch) => (
+                <button
+                  key={batch.batchId}
+                  type="button"
+                  onClick={() => {
+                    showJobActionProgress(batch.batchId);
+                    onOpenChange(false);
+                  }}
+                  className="rounded-md border border-border/40 bg-muted/10 p-3 text-left transition-colors hover:bg-muted/30"
+                >
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="text-sm font-medium leading-tight">
+                      {jobActionLabel[batch.action]}
+                    </div>
+                    <div className="shrink-0 text-xs text-muted-foreground tabular-nums">
+                      {batch.completed}/{batch.requested}
+                    </div>
+                  </div>
+                  <JobActionProgressToast
+                    requested={batch.requested}
+                    completed={batch.completed}
+                    succeeded={batch.succeeded}
+                    failed={batch.failed}
+                  />
+                </button>
+              ))}
+            </div>
+          )}
 
           {entries.length > 0 && (
             <div className="mb-3 flex justify-end">
@@ -133,6 +176,23 @@ const ActivityLogSheet: React.FC<ActivityLogSheetProps> = ({
       </SheetContent>
     </Sheet>
   );
+};
+
+const useRunningJobActionBatches = (): JobActionBatchSnapshot[] => {
+  const [running, setRunning] = useState<JobActionBatchSnapshot[]>([]);
+
+  useEffect(() => {
+    const sync = () =>
+      setRunning(
+        getJobActionBatchSnapshots().filter(
+          (batch) => batch.status === "running",
+        ),
+      );
+    sync();
+    return subscribeToJobActionBatches(sync);
+  }, []);
+
+  return running;
 };
 
 const KIND_META: Record<

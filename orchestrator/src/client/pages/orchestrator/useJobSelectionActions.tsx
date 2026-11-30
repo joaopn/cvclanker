@@ -1,4 +1,5 @@
 import { ApiClientError } from "@client/api";
+import { JobActionProgressToast } from "@client/components/JobActionProgressToast";
 import {
   cancelJobActionBatch,
   getJobActionBatchSnapshots,
@@ -6,6 +7,13 @@ import {
   subscribeToJobActionBatches,
   watchJobActionBatch,
 } from "@client/lib/job-action-batches";
+import { jobActionLabel } from "@client/lib/job-action-labels";
+import {
+  forgetJobActionProgress,
+  hideJobActionProgress,
+  isJobActionProgressHidden,
+  subscribeToJobActionProgressVisibility,
+} from "@client/lib/job-action-progress-visibility";
 import type {
   JobAction,
   JobActionRequest,
@@ -16,7 +24,6 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "@client/lib/toast";
 import { type JobStateSnapshot, restoreJobStates, snapshotJob } from "@client/lib/undo";
 import type { FilterTab } from "./constants";
-import { JobActionProgressToast } from "./JobActionProgressToast";
 import {
   canClearScore,
   canCloseStale,
@@ -37,24 +44,6 @@ import {
 } from "./jobActions";
 import type { ConfirmTailor } from "./tailorCompanyConflicts";
 import { clampNumber } from "./utils";
-
-const jobActionLabel: Record<JobAction, string> = {
-  move_to_ready: "Tailoring selected jobs...",
-  skip: "Skipping selected jobs...",
-  rescore: "Calculating match scores...",
-  clear_score: "Clearing match scores...",
-  rescrape: "Re-fetching from URL...",
-  move_to_backlog: "Moving to Backlog...",
-  move_to_stale: "Moving to Stale...",
-  move_to_inbox: "Moving to Inbox...",
-  mark_closed: "Closing applications...",
-  mark_duplicated: "Marking duplicates...",
-  reopen: "Reopening...",
-  fetch_live_status: "Checking LinkedIn status...",
-  delete: "Deleting jobs...",
-  retailor: "Re-tailoring selected jobs...",
-  close_stale: "Closing selected jobs...",
-};
 
 const jobActionSuccessLabel: Record<JobAction, string> = {
   move_to_ready: "jobs sent to Tailoring",
@@ -325,6 +314,13 @@ export function useJobSelectionActions({
       };
 
       const upsertProgressToast = () => {
+        if (batchId && isJobActionProgressHidden(batchId)) {
+          if (progressToastId !== undefined) {
+            toast.dismiss(progressToastId);
+            progressToastId = undefined;
+          }
+          return;
+        }
         progressToastId = toast.loading(getProgressTitle(), {
           description: (
             <JobActionProgressToast
@@ -357,6 +353,12 @@ export function useJobSelectionActions({
                     });
                   },
                 },
+                action: {
+                  label: "Hide",
+                  onClick: () => {
+                    if (batchId) hideJobActionProgress(batchId);
+                  },
+                },
               }
             : {}),
         });
@@ -377,6 +379,11 @@ export function useJobSelectionActions({
         };
         upsertProgressToast();
       });
+      const unsubscribeVisibility = subscribeToJobActionProgressVisibility(
+        (changed) => {
+          if (changed === batchId) upsertProgressToast();
+        },
+      );
 
       try {
         setJobActionInFlight(action);
@@ -460,6 +467,8 @@ export function useJobSelectionActions({
         toast.error(message);
       } finally {
         unsubscribe();
+        unsubscribeVisibility();
+        if (batchId) forgetJobActionProgress(batchId);
         if (progressToastId !== undefined) {
           toast.dismiss(progressToastId);
         }

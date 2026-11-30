@@ -1,7 +1,14 @@
 import {
+  getJobActionBatchSnapshots,
   startJobActionBatch,
+  subscribeToJobActionBatches,
   watchJobActionBatch,
 } from "@client/lib/job-action-batches";
+import {
+  isJobActionProgressHidden,
+  resetJobActionProgressVisibilityForTests,
+  showJobActionProgress,
+} from "@client/lib/job-action-progress-visibility";
 import { createJob } from "@shared/testing/factories.js";
 import type {
   JobActionBatchSnapshot,
@@ -9,7 +16,7 @@ import type {
 } from "@shared/types.js";
 import { act, renderHook, waitFor } from "@testing-library/react";
 import { toast } from "sonner";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { ConfirmTailor } from "./tailorCompanyConflicts";
 import { useJobSelectionActions } from "./useJobSelectionActions";
 
@@ -711,5 +718,132 @@ describe("runTailorAction and the duplicate-application guard", () => {
 
     expect(confirmTailor).toHaveBeenCalledTimes(1);
     await waitFor(() => expect(startJobActionBatch).toHaveBeenCalledTimes(1));
+  });
+});
+
+describe("hiding the progress toast", () => {
+  let emitBatches: () => void;
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+    resetJobActionProgressVisibilityForTests();
+    vi.mocked(toast.loading).mockReturnValue("job-progress-toast");
+    vi.mocked(subscribeToJobActionBatches).mockImplementation((listener) => {
+      emitBatches = listener;
+      return () => {};
+    });
+  });
+
+  afterEach(() => {
+    vi.mocked(subscribeToJobActionBatches).mockImplementation(() => () => {});
+    vi.mocked(getJobActionBatchSnapshots).mockReturnValue([]);
+  });
+
+  const progressAt = (completed: number) =>
+    vi.mocked(getJobActionBatchSnapshots).mockReturnValue([
+      {
+        batchId: "batch-1",
+        action: "skip",
+        status: "running",
+        requested: 3,
+        completed,
+        succeeded: completed,
+        failed: 0,
+        startedAt: "2026-08-27T00:00:00.000Z",
+        finishedAt: null,
+        failedJobIds: [],
+        firstFailureMessage: null,
+      },
+    ]);
+
+  const startRunning = async () => {
+    const activeJobs = ["job-1", "job-2", "job-3"].map((id) =>
+      createJob({ id, status: "discovered" }),
+    );
+    const release = deferred<void>();
+    mockBatch(
+      {
+        action: "skip",
+        requested: 3,
+        succeeded: 3,
+        failed: 0,
+        results: activeJobs.map((job) => ({
+          jobId: job.id,
+          ok: true as const,
+          job: createJob({ id: job.id, status: "skipped" }),
+        })),
+      },
+      release.promise,
+    );
+    const { result } = renderHook(() =>
+      useJobSelectionActions({
+        activeJobs,
+        activeTab: "inbox",
+        loadJobs: vi.fn().mockResolvedValue(undefined),
+        maxBulkActionJobs: 100,
+        confirmTailor: identityGuard,
+      }),
+    );
+    act(() => {
+      for (const job of activeJobs) result.current.toggleSelectJob(job.id);
+    });
+    let running!: Promise<void>;
+    await act(async () => {
+      running = result.current.runJobAction("skip");
+    });
+    await waitFor(() => expect(watchJobActionBatch).toHaveBeenCalled());
+    const finish = async () => {
+      await act(async () => {
+        release.resolve();
+        await running;
+      });
+    };
+    return { finish };
+  };
+
+  const lastLoadingOptions = () =>
+    vi.mocked(toast.loading).mock.calls.at(-1)?.[1] as {
+      id?: string | number;
+      action?: { label: string; onClick: (event: unknown) => void };
+    };
+
+  it("offers Hide once the batch has an id", async () => {
+    const { finish } = await startRunning();
+    expect(lastLoadingOptions().action?.label).toBe("Hide");
+    await finish();
+  });
+
+  it("stops repainting a hidden batch and dismisses its toast", async () => {
+    const { finish } = await startRunning();
+    act(() => {
+      lastLoadingOptions().action?.onClick({});
+    });
+    expect(isJobActionProgressHidden("batch-1")).toBe(true);
+    expect(toast.dismiss).toHaveBeenCalledWith("job-progress-toast");
+    vi.mocked(toast.loading).mockClear();
+
+    progressAt(2);
+    act(() => emitBatches());
+    expect(toast.loading).not.toHaveBeenCalled();
+    await finish();
+  });
+
+  it("raises a fresh toast when the batch is shown again", async () => {
+    const { finish } = await startRunning();
+    act(() => {
+      lastLoadingOptions().action?.onClick({});
+    });
+    expect(isJobActionProgressHidden("batch-1")).toBe(true);
+    progressAt(2);
+    act(() => emitBatches());
+    vi.mocked(toast.loading).mockClear();
+
+    act(() => showJobActionProgress("batch-1"));
+    expect(toast.loading).toHaveBeenCalledTimes(1);
+    expect(vi.mocked(toast.loading).mock.calls[0][0]).toBe(
+      "2/3 Skipping selected jobs...",
+    );
+    expect(lastLoadingOptions()).not.toHaveProperty("id");
+    await finish();
   });
 });

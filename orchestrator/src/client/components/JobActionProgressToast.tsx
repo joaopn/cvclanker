@@ -1,5 +1,5 @@
+import { clampNumber } from "@client/pages/orchestrator/utils";
 import { Progress } from "@/components/ui/progress";
-import { clampNumber } from "./utils";
 
 interface JobActionProgressToastProps {
   completed: number;

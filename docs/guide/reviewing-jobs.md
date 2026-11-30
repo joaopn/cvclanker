@@ -102,7 +102,7 @@ Clicking a company name opens a dialog with every job from that employer (same n
 
 ## Bulk actions and undo
 
-Tick rows (Shift-click for a range, or the select-all box) and an action bar appears with the actions that fit the tab: **Tailor**, **Generate** (on Tailoring), **Skip**, **Move to Backlog**, **Move to Inbox**, **Mark Closed**, **Close**, **Reopen**, **Recalculate match**, **Screen first**, **Clear match**, **Rescrape**, **Live status** and **Delete**. Each runs on the server as a background batch with a progress toast, so closing the tab does not stop it. One action takes at most **Max jobs per bulk action** jobs (1000 by default, in Settings → Pipeline Behavior).
+Tick rows (Shift-click for a range, or the select-all box) and an action bar appears with the actions that fit the tab: **Tailor**, **Generate** (on Tailoring), **Skip**, **Move to Backlog**, **Move to Inbox**, **Mark Closed**, **Close**, **Reopen**, **Recalculate match**, **Screen first**, **Clear match**, **Rescrape**, **Live status** and **Delete**. Each runs on the server as a background batch with a progress toast, so closing the tab does not stop it. The toast's **Hide** button hides it while the action keeps running; the action's row under **Running** in the Activity log brings it back. One action takes at most **Max jobs per bulk action** jobs (1000 by default, in Settings → Pipeline Behavior).
 
 The header's undo button, the toast's **Undo** and Ctrl/Cmd+Z undo the most recent move between stages (skip, backlog, stale, inbox, close, reopen). Tailoring, Generate, rescoring, clearing a score and delete cannot be undone.
 

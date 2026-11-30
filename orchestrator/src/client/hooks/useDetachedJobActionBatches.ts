@@ -4,6 +4,12 @@ import {
   refreshJobActionBatches,
   subscribeToJobActionBatches,
 } from "@client/lib/job-action-batches";
+import {
+  forgetJobActionProgress,
+  hideJobActionProgress,
+  isJobActionProgressHidden,
+  subscribeToJobActionProgressVisibility,
+} from "@client/lib/job-action-progress-visibility";
 import { toast } from "@client/lib/toast";
 import type { JobActionBatchSnapshot } from "@shared/types";
 import { useEffect, useRef } from "react";
@@ -20,9 +26,11 @@ import { useEffect, useRef } from "react";
  */
 export function useDetachedJobActionBatches(): void {
   const progressToasts = useRef(new Map<string, string | number>());
+  const watchedBatches = useRef(new Set<string>());
 
   useEffect(() => {
     const toastIds = progressToasts.current;
+    const watched = watchedBatches.current;
 
     const describe = (batch: JobActionBatchSnapshot) =>
       `${batch.completed}/${batch.requested} · started elsewhere`;
@@ -36,10 +44,13 @@ export function useDetachedJobActionBatches(): void {
       // the user changed route.
       const live = new Set(snapshots.map((batch) => batch.batchId));
       let lost = 0;
-      for (const [batchId, id] of [...toastIds]) {
+      for (const batchId of [...watched]) {
         if (live.has(batchId)) continue;
-        toast.dismiss(id);
+        const id = toastIds.get(batchId);
+        if (id !== undefined) toast.dismiss(id);
         toastIds.delete(batchId);
+        watched.delete(batchId);
+        forgetJobActionProgress(batchId);
         lost += 1;
       }
       // One notice however many went, since they all go together — a restart
@@ -56,10 +67,22 @@ export function useDetachedJobActionBatches(): void {
         if (isOwnJobActionBatch(batch.batchId)) continue;
 
         if (batch.status === "running") {
+          watched.add(batch.batchId);
           const existing = toastIds.get(batch.batchId);
+          if (isJobActionProgressHidden(batch.batchId)) {
+            if (existing !== undefined) {
+              toast.dismiss(existing);
+              toastIds.delete(batch.batchId);
+            }
+            continue;
+          }
           const id = toast.loading(describe(batch), {
             ...(existing !== undefined ? { id: existing } : {}),
             duration: Number.POSITIVE_INFINITY,
+            action: {
+              label: "Hide",
+              onClick: () => hideJobActionProgress(batch.batchId),
+            },
           });
           toastIds.set(batch.batchId, id);
           continue;
@@ -67,10 +90,12 @@ export function useDetachedJobActionBatches(): void {
 
         // Terminal. Only report it if this tab watched it running — otherwise
         // it is history the snapshot happens to still be carrying.
+        if (!watched.has(batch.batchId)) continue;
         const existing = toastIds.get(batch.batchId);
-        if (existing === undefined) continue;
-        toast.dismiss(existing);
+        if (existing !== undefined) toast.dismiss(existing);
         toastIds.delete(batch.batchId);
+        watched.delete(batch.batchId);
+        forgetJobActionProgress(batch.batchId);
         if (batch.failed === 0) {
           toast.success(`${batch.succeeded} of ${batch.requested} done`);
         } else {
@@ -93,6 +118,7 @@ export function useDetachedJobActionBatches(): void {
 
     discover();
     const unsubscribe = subscribeToJobActionBatches(sync);
+    const unsubscribeVisibility = subscribeToJobActionProgressVisibility(sync);
     window.addEventListener("focus", discover);
     window.addEventListener("online", discover);
     // iOS fires this and not always `focus` when a backgrounded tab comes
@@ -101,11 +127,13 @@ export function useDetachedJobActionBatches(): void {
 
     return () => {
       unsubscribe();
+      unsubscribeVisibility();
       window.removeEventListener("focus", discover);
       window.removeEventListener("online", discover);
       document.removeEventListener("visibilitychange", onVisibilityChange);
       for (const id of toastIds.values()) toast.dismiss(id);
       toastIds.clear();
+      watched.clear();
     };
   }, []);
 }
