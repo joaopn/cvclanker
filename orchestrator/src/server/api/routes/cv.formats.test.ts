@@ -49,8 +49,7 @@ describe.sequential("CV route format branches", () => {
   }
 
   function upload(bytes: Uint8Array | string, filename: string) {
-    const part =
-      typeof bytes === "string" ? bytes : (bytes.slice().buffer as ArrayBuffer);
+    const part = typeof bytes === "string" ? bytes : new Uint8Array(bytes);
     const form = new FormData();
     form.append("file", new Blob([part]), filename);
     return fetch(`${baseUrl}/api/cv/upload-template`, {

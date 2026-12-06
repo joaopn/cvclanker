@@ -104,10 +104,7 @@ describe.sequential("CV docx route dispatch", () => {
   }
 
   function uploadForm(bytes: Uint8Array | string, filename: string): FormData {
-    // slice() re-allocates onto a plain ArrayBuffer, satisfying BlobPart's
-    // ArrayBuffer (not ArrayBufferLike) constraint.
-    const part =
-      typeof bytes === "string" ? bytes : (bytes.slice().buffer as ArrayBuffer);
+    const part = typeof bytes === "string" ? bytes : new Uint8Array(bytes);
     const form = new FormData();
     form.append("name", "Test CV");
     form.append(
