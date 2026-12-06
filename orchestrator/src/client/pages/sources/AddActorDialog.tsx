@@ -183,6 +183,7 @@ export function AddActorDialog({
             onValueChange={(value) => setMode(value as Mode)}
             className="flex gap-4"
           >
+            {/* biome-ignore lint/a11y/noLabelWithoutControl: label not tied to its input yet, see I8 */}
             <label className="flex items-center gap-2 text-sm">
               <RadioGroupItem
                 value="template"
@@ -190,6 +191,7 @@ export function AddActorDialog({
               />
               From template ({templates.length})
             </label>
+            {/* biome-ignore lint/a11y/noLabelWithoutControl: label not tied to its input yet, see I8 */}
             <label className="flex items-center gap-2 text-sm">
               <RadioGroupItem value="custom" />
               Custom actor

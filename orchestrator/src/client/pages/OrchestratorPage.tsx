@@ -228,7 +228,7 @@ export const OrchestratorPage: React.FC = () => {
     if (tab && !validTabs.includes(tab as FilterTab)) {
       navigateWithContext("inbox", null, true);
     }
-  }, [tab, navigate, navigateWithContext]);
+  }, [tab, navigateWithContext]);
 
   const [navOpen, setNavOpen] = useState(false);
   const [isCommandBarOpen, setIsCommandBarOpen] = useState(false);
@@ -371,6 +371,7 @@ export const OrchestratorPage: React.FC = () => {
 
   // Keep the banner count in sync with the job list (new finds, resolutions,
   // status moves all change `jobs`).
+  // biome-ignore lint/correctness/useExhaustiveDependencies: refetches the duplicate count whenever the job list changes
   useEffect(() => {
     void refetchDuplicates();
   }, [jobs, refetchDuplicates]);

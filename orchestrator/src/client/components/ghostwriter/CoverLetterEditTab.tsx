@@ -110,6 +110,7 @@ export const CoverLetterEditTab: React.FC<Props> = ({
   const [subTab, setSubTab] = useState<SubTab>("fields");
   const rawHandleRef = useRef<CvRawEditorHandle | null>(null);
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: re-seeds only when the job's cover-letter fields change, not on every fresh job object
   useEffect(() => {
     setOverrides(seedOverrides(job, bodyFieldId, documentBody));
   }, [

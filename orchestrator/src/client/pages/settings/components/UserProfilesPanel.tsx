@@ -238,6 +238,7 @@ export const UserProfilesPanel: React.FC<UserProfilesPanelProps> = ({
         </p>
 
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          {/* biome-ignore lint/a11y/noLabelWithoutControl: label not tied to its input yet, see I8 */}
           <label className="flex items-start gap-2 text-xs text-muted-foreground">
             <Checkbox
               checked={includeSecrets}

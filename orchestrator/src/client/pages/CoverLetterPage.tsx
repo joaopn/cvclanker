@@ -407,10 +407,12 @@ function CoverLetterEditor({ doc }: { doc: CoverLetterDocument }) {
   const initialPrompt = doc.extractionPrompt || defaultPromptQuery.data || "";
   const [extractionPrompt, setExtractionPrompt] = useState(initialPrompt);
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: re-seeds the name when a different cover letter or a saved revision loads
   useEffect(() => {
     setName(doc.name);
   }, [doc.id, doc.updatedAt, doc.name]);
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: re-seeds the prompt when a different cover letter or a saved revision loads
   useEffect(() => {
     const next = doc.extractionPrompt || defaultPromptQuery.data || "";
     setExtractionPrompt(next);

@@ -24,6 +24,8 @@ export const JobListSplitter: React.FC<JobListSplitterProps> = ({
   maxWidth,
 }) => {
   return (
+    // biome-ignore lint/a11y/useFocusableInteractive: mouse-only splitter for now, see I8
+    // biome-ignore lint/a11y/useSemanticElements: mouse-only splitter for now, see I8
     <div
       role="separator"
       aria-orientation="vertical"

@@ -422,6 +422,7 @@ function CvEditor({ cv }: { cv: CvDocument }) {
   const initialPrompt = cv.extractionPrompt || defaultPromptQuery.data || "";
   const [extractionPrompt, setExtractionPrompt] = useState(initialPrompt);
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: re-seeds the drafts when a different CV loads, as CvEditor's key also does
   useEffect(() => {
     setName(cv.name);
     setPersonalBrief(cv.personalBrief);
@@ -430,6 +431,7 @@ function CvEditor({ cv }: { cv: CvDocument }) {
   // Update the textarea when (a) the persisted CV changes (e.g. after a
   // successful re-extract) or (b) the server default lands and the CV has
   // no custom prompt.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: re-seeds the prompt when a different CV loads, as CvEditor's key also does
   useEffect(() => {
     const next = cv.extractionPrompt || defaultPromptQuery.data || "";
     setExtractionPrompt(next);

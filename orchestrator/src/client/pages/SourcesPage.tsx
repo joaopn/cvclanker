@@ -331,6 +331,7 @@ function GlobalMappingRow({
   onChange,
 }: GlobalMappingRowProps) {
   return (
+    // biome-ignore lint/a11y/noLabelWithoutControl: label not tied to its input yet, see I8
     <label className="flex items-start gap-3 rounded-md border border-border/60 p-2 text-sm">
       <Checkbox
         checked={checked}

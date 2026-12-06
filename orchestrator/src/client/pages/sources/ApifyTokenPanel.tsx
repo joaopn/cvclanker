@@ -25,6 +25,7 @@ export function ApifyTokenFields({ settings }: ApifyTokenPanelProps) {
   const [draft, setDraft] = useState("");
   const tokenHint = settings?.apifyApiTokenHint ?? null;
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: clears the draft when the saved token changes
   useEffect(() => {
     setDraft("");
   }, [tokenHint]);
