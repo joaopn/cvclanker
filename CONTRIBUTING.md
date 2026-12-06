@@ -28,11 +28,11 @@ npm --workspace orchestrator run db:migrate
 npm --workspace orchestrator run dev
 ```
 
-If you are working with extractors that use Indeed or LinkedIn (powered by python-jobspy), set up the Python venv once:
+If you are working with extractors that use Indeed or LinkedIn (powered by python-jobspy), set up the Python venv once (Python 3.11 or newer):
 
 ```bash
 python3 -m venv extractors/jobspy/.venv
-extractors/jobspy/.venv/bin/pip install -r extractors/jobspy/requirements.txt
+extractors/jobspy/.venv/bin/pip install -r extractors/jobspy/requirements.lock
 ```
 
 The runner auto-detects the venv — no need to set `PYTHON_PATH`.

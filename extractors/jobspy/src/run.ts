@@ -262,7 +262,7 @@ export async function runJobSpy(
       }>((resolve) => {
         // Auto-detect venv if present, so contributors don't need to set
         // PYTHON_PATH manually. The venv is created once with:
-        //   python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
+        //   python3 -m venv .venv && .venv/bin/pip install -r requirements.lock
         // In Docker, PYTHON_PATH is set explicitly to /usr/bin/python3.
         const venvPython = join(
           EXTRACTOR_DIR,

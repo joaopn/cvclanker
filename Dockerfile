@@ -1,9 +1,9 @@
-# syntax=docker/dockerfile:1.6
+# syntax=docker/dockerfile:1.6@sha256:ac85f380a63b13dfcefa89046420e1781752bab202122f8f50032edf31be0021
 
 # ============================================================================
 # SHARED BASE IMAGES
 # ============================================================================
-FROM node:22-slim AS runtime-base
+FROM node:22.23.5-bookworm-slim@sha256:be979e5523c76fa4d5ca4ebd3099078f220aa47ec39c48ad5b5df9314debd6eb AS runtime-base
 
 ENV DEBIAN_FRONTEND=noninteractive
 ENV NODE_ENV=production
@@ -14,6 +14,27 @@ ENV CODEX_HOME=/app/data/codex-home
 ENV PLAYWRIGHT_BROWSERS_PATH=/ms-playwright
 ENV PATH=/root/.local/bin:${PATH}
 ARG CLAUDE_CODE_CLI_VERSION=2.1.220
+
+# Every apt source reads one dated snapshot of the Debian archive, so a rebuild
+# installs the same package versions. Moving this date is how Debian updates
+# (security fixes included) reach the image. Snapshot Release files expire,
+# hence Check-Valid-Until. Stages built on runtime-base inherit the sources.
+ARG DEBIAN_SNAPSHOT=20261206T030000Z
+RUN printf '%s\n' \
+    'Types: deb' \
+    "URIs: http://snapshot.debian.org/archive/debian/${DEBIAN_SNAPSHOT}" \
+    'Suites: bookworm bookworm-updates' \
+    'Components: main' \
+    'Signed-By: /usr/share/keyrings/debian-archive-keyring.gpg' \
+    'Check-Valid-Until: no' \
+    '' \
+    'Types: deb' \
+    "URIs: http://snapshot.debian.org/archive/debian-security/${DEBIAN_SNAPSHOT}" \
+    'Suites: bookworm-security' \
+    'Components: main' \
+    'Signed-By: /usr/share/keyrings/debian-archive-keyring.gpg' \
+    'Check-Valid-Until: no' \
+    > /etc/apt/sources.list.d/debian.sources
 
 # Install runtime dependencies shared by build and production stages.
 # poppler-utils provides `pdftotext`, used by services/cv/pdftotext-diff.ts to
@@ -61,7 +82,9 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 # unoserver wraps the LibreOffice UNO API in a long-lived conversion daemon.
 # Cold `soffice --convert-to` is NOT a viable fallback: real-world CVs can
 # hang it indefinitely while converting fine through the daemon (W1 finding).
-RUN pip3 install --break-system-packages unoserver
+# Installed from a hashed lock (scripts/unoserver/requirements.lock).
+RUN --mount=type=bind,source=scripts/unoserver/requirements.lock,target=/tmp/unoserver.lock \
+    pip3 install --break-system-packages --require-hashes -r /tmp/unoserver.lock
 
 # The Codex CLI is deliberately NOT baked into the image: it is installed at
 # runtime into the data volume (Settings/wizard → Install Codex), so it
@@ -72,7 +95,22 @@ RUN pip3 install --break-system-packages unoserver
 # it needs no persisted auth home: the provider authenticates purely through
 # CLAUDE_CODE_OAUTH_TOKEN and spawns each query with sessions, settings and
 # MCP config disabled.
-RUN npm install -g @anthropic-ai/claude-code@${CLAUDE_CODE_CLI_VERSION}
+# Installed with `npm ci` from scripts/claude-code's lockfile, which must hold
+# CLAUDE_CODE_CLI_VERSION (checked below). npm 10 does not record `libc` in
+# the lockfile, so `npm ci` also installs the musl build of the binary; the
+# postinstall links the glibc one, and the unused musl copy is removed.
+# The bin dir goes LAST on PATH: Settings' in-app update runs
+# `npm install -g`, whose /usr/local/bin/claude then takes precedence until
+# the container is recreated.
+COPY scripts/claude-code/package.json scripts/claude-code/package-lock.json /opt/claude-code/
+RUN --mount=type=cache,target=/root/.npm \
+    set -eux; \
+    cd /opt/claude-code; \
+    npm ci --no-audit --no-fund; \
+    rm -rf node_modules/@anthropic-ai/claude-code-linux-*-musl; \
+    test "$(node -p 'require("@anthropic-ai/claude-code/package.json").version')" = "${CLAUDE_CODE_CLI_VERSION}"; \
+    node_modules/.bin/claude --version
+ENV PATH=${PATH}:/opt/claude-code/node_modules/.bin
 # Surface the build-time pin to the runtime so the Settings CLI panel can show
 # which version the image (and the provider's flag set) was verified against.
 ENV CLAUDE_CODE_CLI_PINNED=${CLAUDE_CODE_CLI_VERSION}
@@ -91,15 +129,44 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 # ============================================================================
 FROM build-base AS python-deps
 
-# Install Python dependencies with pip cache.
+# Install Python dependencies with pip cache, from the hashed lock.
 RUN --mount=type=cache,target=/root/.cache/pip \
-    pip3 install --break-system-packages python-jobspy
+    --mount=type=bind,source=extractors/jobspy/requirements.lock,target=/tmp/jobspy.lock \
+    pip3 install --break-system-packages --require-hashes -r /tmp/jobspy.lock
+
+FROM runtime-base AS camoufox
+
+ARG TARGETARCH
+ENV CAMOUFOX_VERSION=159.0
+ENV CAMOUFOX_RELEASE=beta.44
+
+# Camoufox (Hiring Cafe and manual job import), one fixed release checked
+# against its SHA-256, laid out the way camoufox-js's CamoufoxFetcher.install()
+# leaves it: the zip extracted into ~/.cache/camoufox, version.json inside it,
+# then chmod -R 755. The zip carries the uBlock Origin add-on (addons/UBO).
+# Its own stage, so the download stays cached until this step or runtime-base
+# changes.
+# Anonymous GitHub fetch — no token plumbing into the build by design.
+RUN set -eux; \
+    case "${TARGETARCH}" in \
+        amd64) camoufox_arch="x86_64"; camoufox_sha256="2fb6566b9a4b6ad649d5e0dd800b83b658180ba36ff5e2bef86a28783763a727" ;; \
+        arm64) camoufox_arch="arm64"; camoufox_sha256="4e011e49359427fa9f462a60560730f562a2f87043f927bae3154310e98999ea" ;; \
+        *) echo "Unsupported TARGETARCH for Camoufox: ${TARGETARCH}" >&2; exit 1 ;; \
+    esac; \
+    curl --proto '=https' --tlsv1.2 -fsSL \
+        "https://github.com/daijro/camoufox/releases/download/v${CAMOUFOX_VERSION}-${CAMOUFOX_RELEASE}/camoufox-${CAMOUFOX_VERSION}-${CAMOUFOX_RELEASE}-lin.${camoufox_arch}.zip" \
+        -o /tmp/camoufox.zip; \
+    echo "${camoufox_sha256}  /tmp/camoufox.zip" | sha256sum -c -; \
+    python3 -m zipfile -e /tmp/camoufox.zip /root/.cache/camoufox; \
+    printf '{"version":"%s","release":"%s"}' "${CAMOUFOX_VERSION}" "${CAMOUFOX_RELEASE}" \
+        > /root/.cache/camoufox/version.json; \
+    chmod -R 755 /root/.cache/camoufox; \
+    rm -f /tmp/camoufox.zip
 
 FROM build-base AS node-deps
 
 # Copy package files for dependency installation.
 COPY package*.json ./
-COPY scripts/camoufox-fetch.mjs ./scripts/camoufox-fetch.mjs
 COPY shared/package*.json ./shared/
 COPY orchestrator/package*.json ./orchestrator/
 COPY extractors/hiringcafe/package*.json ./extractors/hiringcafe/
@@ -111,9 +178,7 @@ RUN --mount=type=cache,target=/root/.npm \
     npm ci --workspaces --include-workspace-root --include=dev \
     --no-audit --no-fund --progress=false
 
-# Fetch Camoufox binaries before copying source to keep the download cached.
-# Anonymous GitHub fetch — no token plumbing into the build by design.
-RUN node ./scripts/camoufox-fetch.mjs
+COPY --from=camoufox /root/.cache/camoufox /root/.cache/camoufox
 
 # Chromium headless shell for HTML-CV rendering (services/cv/html). Its system
 # libraries come from runtime-base; --with-deps here would reach the tools
@@ -169,14 +234,15 @@ ENV TECTONIC_VERSION=0.15.0
 # Docker's target architecture to the matching release asset explicitly.
 RUN set -eux; \
     case "${TARGETARCH}" in \
-        amd64) tectonic_arch="x86_64-unknown-linux-gnu" ;; \
-        arm64) tectonic_arch="aarch64-unknown-linux-musl" ;; \
+        amd64) tectonic_arch="x86_64-unknown-linux-gnu"; tectonic_sha256="875fbbc9ab48560d7776088c608e0beee49197b57ab4a2f6c5385b2c661c842f" ;; \
+        arm64) tectonic_arch="aarch64-unknown-linux-musl"; tectonic_sha256="1f59f9fb8eb65e8ba18658fc9016767e7d3e12488ded8b8fffa34254e51ce42c" ;; \
         *) echo "Unsupported TARGETARCH for Tectonic: ${TARGETARCH}" >&2; exit 1 ;; \
     esac; \
     tectonic_asset="tectonic-${TECTONIC_VERSION}-${tectonic_arch}.tar.gz"; \
     curl --proto '=https' --tlsv1.2 -fsSL \
         "https://github.com/tectonic-typesetting/tectonic/releases/download/tectonic%40${TECTONIC_VERSION}/${tectonic_asset}" \
         -o /tmp/tectonic.tar.gz; \
+    echo "${tectonic_sha256}  /tmp/tectonic.tar.gz" | sha256sum -c -; \
     tar -xzf /tmp/tectonic.tar.gz -C /tmp; \
     install -m 0755 "/tmp/tectonic" /usr/local/bin/tectonic; \
     rm -f /tmp/tectonic.tar.gz /tmp/tectonic
@@ -192,7 +258,7 @@ COPY --from=python-deps /usr/local/lib/python3.11/dist-packages /usr/local/lib/p
 # Node Playwright's one browser, Chromium headless shell (HTML-CV rendering).
 # Hiring Cafe and manual job import drive Camoufox, from its own cache below.
 COPY --from=node-deps /ms-playwright /ms-playwright
-COPY --from=node-deps /root/.cache/camoufox /root/.cache/camoufox
+COPY --from=camoufox /root/.cache/camoufox /root/.cache/camoufox
 
 # Copy built assets and runtime source code.
 COPY --from=client-build /app/orchestrator/dist ./orchestrator/dist
