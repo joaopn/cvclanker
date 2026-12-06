@@ -34,8 +34,7 @@ export function useSettings() {
     companyInFlightCheckEnabled:
       settings?.companyInFlightCheckEnabled?.value ?? false,
     chatCanChangeJobs: settings?.chatCanChangeJobs?.value ?? false,
-    inboxStaleThresholdDays:
-      settings?.inboxStaleThresholdDays?.value ?? 7,
+    inboxStaleThresholdDays: settings?.inboxStaleThresholdDays?.value ?? 7,
     maxBulkActionJobs: settings?.maxBulkActionJobs?.value ?? 1000,
     // Whether the manual "screen first" scoring option is worth offering. The
     // server may still decline to screen (no usable credential for the screen's

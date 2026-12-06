@@ -1,10 +1,11 @@
 import type {
   CreateJobInput,
+  ExtractorProgressEvent,
+  ExtractorRunResult,
   ProviderInstanceRow,
   SourceConfigGlobalField,
   SourceConfigRunGlobals,
 } from "@shared/types";
-import type { ExtractorProgressEvent, ExtractorRunResult } from "@shared/types";
 
 export interface ProviderRunContext {
   instance: ProviderInstanceRow;
@@ -142,10 +143,7 @@ export interface ProviderActorTemplate {
       cap: number | undefined;
     };
   };
-  mapItem(
-    item: unknown,
-    context: { sourceId: string },
-  ): CreateJobInput | null;
+  mapItem(item: unknown, context: { sourceId: string }): CreateJobInput | null;
 }
 
 export interface ProviderRunner {

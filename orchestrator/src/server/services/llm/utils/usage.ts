@@ -40,9 +40,7 @@ export function extractUsage(data: unknown): LlmTokenUsage {
   const usageMetadata = readObject(root.usageMetadata);
   if (usageMetadata) {
     const promptTokens = numericOrNull(usageMetadata.promptTokenCount);
-    const completionTokens = numericOrNull(
-      usageMetadata.candidatesTokenCount,
-    );
+    const completionTokens = numericOrNull(usageMetadata.candidatesTokenCount);
     if (promptTokens !== null || completionTokens !== null) {
       return { promptTokens, completionTokens };
     }

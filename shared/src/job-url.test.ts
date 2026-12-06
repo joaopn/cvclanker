@@ -23,7 +23,9 @@ describe("canonicalizeJobUrl", () => {
 
   it("preserves params that carry job identity", () => {
     expect(
-      canonicalizeJobUrl("https://www.indeed.com/viewjob?jk=abc123&from=serp&tk=xyz"),
+      canonicalizeJobUrl(
+        "https://www.indeed.com/viewjob?jk=abc123&from=serp&tk=xyz",
+      ),
     ).toBe("https://www.indeed.com/viewjob?jk=abc123");
     expect(
       canonicalizeJobUrl(

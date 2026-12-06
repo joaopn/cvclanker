@@ -45,8 +45,9 @@ export function UserProfileSwitcher({
   onCloseDrawer,
 }: UserProfileSwitcherProps) {
   const [menuOpen, setMenuOpen] = useState(false);
-  const [pendingSwitch, setPendingSwitch] =
-    useState<StoredUserProfile | null>(null);
+  const [pendingSwitch, setPendingSwitch] = useState<StoredUserProfile | null>(
+    null,
+  );
 
   // Both queryFns defer the api property access into the arrow: this
   // component mounts inside every page's header, so tests with partial

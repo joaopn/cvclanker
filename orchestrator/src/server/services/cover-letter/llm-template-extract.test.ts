@@ -79,8 +79,7 @@ describe("llmCoverLetterTemplateExtract", () => {
   });
 
   it("rejects when multiple fields claim role=body", async () => {
-    const tex =
-      "\\begin{letter}{Acme}«body.greeting»«body.text»\\end{letter}";
+    const tex = "\\begin{letter}{Acme}«body.greeting»«body.text»\\end{letter}";
     const fields = [
       { id: "body.greeting", role: "body", value: "Dear Hiring Team," },
       { id: "body.text", role: "body", value: "Applying for ..." },

@@ -13,7 +13,8 @@ function texZip(entries: Record<string, string>): Uint8Array {
 
 describe("flattenInput", () => {
   it("passes a single .tex through unchanged", () => {
-    const tex = "\\documentclass{article}\n\\begin{document}Hi\\end{document}\n";
+    const tex =
+      "\\documentclass{article}\n\\begin{document}Hi\\end{document}\n";
     const result = flattenInput({
       archive: new TextEncoder().encode(tex),
       filename: "cv.tex",
@@ -69,8 +70,7 @@ describe("flattenInput", () => {
 
   it("rejects absolute \\input paths", () => {
     const archive = texZip({
-      "main.tex":
-        "\\documentclass{article}\n\\input{/etc/passwd}\n",
+      "main.tex": "\\documentclass{article}\n\\input{/etc/passwd}\n",
     });
     expect(() => flattenInput({ archive, filename: "cv.zip" })).toThrow(
       /absolute/i,
@@ -79,8 +79,7 @@ describe("flattenInput", () => {
 
   it("rejects \\input traversal", () => {
     const archive = texZip({
-      "main.tex":
-        "\\documentclass{article}\n\\input{../../etc/secret}\n",
+      "main.tex": "\\documentclass{article}\n\\input{../../etc/secret}\n",
     });
     expect(() => flattenInput({ archive, filename: "cv.zip" })).toThrow(
       /traversal/i,
@@ -147,8 +146,7 @@ describe("flattenInput", () => {
 
   it("treats \\%\\input{x} as an active directive (escaped percent)", () => {
     const archive = texZip({
-      "main.tex":
-        "\\documentclass{article}\n\\%\\input{intro}\n",
+      "main.tex": "\\documentclass{article}\n\\%\\input{intro}\n",
       "intro.tex": "Intro body.\n",
     });
     const result = flattenInput({ archive, filename: "cv.zip" });
@@ -157,8 +155,7 @@ describe("flattenInput", () => {
 
   it("treats \\\\%\\input{x} as commented out (literal backslash then comment)", () => {
     const archive = texZip({
-      "main.tex":
-        "\\documentclass{article}\n\\\\%\\input{intro}\nDone.\n",
+      "main.tex": "\\documentclass{article}\n\\\\%\\input{intro}\nDone.\n",
       "intro.tex": "Should not appear.\n",
     });
     const result = flattenInput({ archive, filename: "cv.zip" });

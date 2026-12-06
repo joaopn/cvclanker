@@ -63,7 +63,9 @@ function mapRowToSummary(
   };
 }
 
-export async function listCoverLetterDocuments(): Promise<CoverLetterDocumentSummary[]> {
+export async function listCoverLetterDocuments(): Promise<
+  CoverLetterDocumentSummary[]
+> {
   const rows = await db
     .select({
       id: coverLetterDocuments.id,

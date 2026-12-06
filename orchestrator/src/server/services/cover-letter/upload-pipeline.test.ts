@@ -58,7 +58,12 @@ import { CoverLetterTemplateExtractError } from "./llm-template-extract";
 import { runCoverLetterUploadPipeline } from "./upload-pipeline";
 
 const VALID_FIELDS: CvField[] = [
-  { id: "body.text", role: "body", value: "Dear Hiring Team,\nApplying for the Lead Engineer role.\nSincerely," },
+  {
+    id: "body.text",
+    role: "body",
+    value:
+      "Dear Hiring Team,\nApplying for the Lead Engineer role.\nSincerely,",
+  },
 ];
 const VALID_TEMPLATE = "\\begin{letter}{Acme}«body.text»\\end{letter}";
 const VALID_FLATTENED =
@@ -168,11 +173,7 @@ describe("runCoverLetterUploadPipeline — pre-LLM rejection", () => {
 
   it("rejects when the original cover letter does not compile", async () => {
     mocks.runTectonic.mockRejectedValueOnce(
-      new RunTectonicError(
-        "missing class",
-        "NON_ZERO_EXIT",
-        "! File foo.cls",
-      ),
+      new RunTectonicError("missing class", "NON_ZERO_EXIT", "! File foo.cls"),
     );
 
     const result = await runCoverLetterUploadPipeline({
@@ -274,7 +275,9 @@ describe("runCoverLetterUploadPipeline — extract loop", () => {
     expect(result.stage).toBe("extract-loop");
     expect(result.attempts).toHaveLength(2);
     expect(
-      result.attempts?.every((attempt) => attempt.failureKind === "content-diff"),
+      result.attempts?.every(
+        (attempt) => attempt.failureKind === "content-diff",
+      ),
     ).toBe(true);
   });
 });

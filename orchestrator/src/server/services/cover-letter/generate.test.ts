@@ -68,8 +68,7 @@ vi.mock("@server/repositories/jobs", () => ({
 
 const getActiveCvDocumentMock = vi.fn();
 vi.mock("@server/services/cv-active", () => ({
-  getActiveCvDocument: (...args: unknown[]) =>
-    getActiveCvDocumentMock(...args),
+  getActiveCvDocument: (...args: unknown[]) => getActiveCvDocumentMock(...args),
 }));
 
 const getActiveCoverLetterDocumentMock = vi.fn();
@@ -127,12 +126,10 @@ describe("generateCoverLetter", () => {
         { id: BODY_FIELD_ID, role: "body", value: "default body" },
       ],
     });
-    getJobByIdMock
-      .mockResolvedValueOnce(job)
-      .mockResolvedValueOnce({
-        ...job,
-        coverLetterDocumentId: "cl-1",
-      });
+    getJobByIdMock.mockResolvedValueOnce(job).mockResolvedValueOnce({
+      ...job,
+      coverLetterDocumentId: "cl-1",
+    });
     getActiveCvDocumentMock.mockResolvedValue(cv);
     getActiveCoverLetterDocumentMock.mockResolvedValue(cl);
     callJsonMock.mockResolvedValue(
@@ -324,9 +321,7 @@ describe("generateCoverLetter", () => {
 
   it("propagates LLM service failures", async () => {
     getJobByIdMock.mockResolvedValueOnce(createJob({ id: "job-1" }));
-    getActiveCvDocumentMock.mockResolvedValue(
-      buildCv({ personalBrief: "x" }),
-    );
+    getActiveCvDocumentMock.mockResolvedValue(buildCv({ personalBrief: "x" }));
     getActiveCoverLetterDocumentMock.mockResolvedValue(
       createCoverLetterDocument({
         fields: [{ id: BODY_FIELD_ID, role: "body", value: "default" }],

@@ -1,12 +1,12 @@
-import type { CvField } from "@shared/types";
-import { AlertCircle } from "lucide-react";
-import type React from "react";
-import { useEffect, useState } from "react";
 import {
   type ParseError,
   parseTaggedText,
   serializeTaggedText,
 } from "@shared/cv-tagged-text";
+import type { CvField } from "@shared/types";
+import { AlertCircle } from "lucide-react";
+import type React from "react";
+import { useEffect, useState } from "react";
 import { Textarea } from "@/components/ui/textarea";
 
 export type CvRawCommitResult =

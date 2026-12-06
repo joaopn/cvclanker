@@ -12,8 +12,8 @@ import * as cvRepo from "../repositories/cv-documents";
 import * as jobChatRepo from "../repositories/ghostwriter";
 import * as jobsRepo from "../repositories/jobs";
 import { getActiveCoverLetterDocument } from "./cover-letter/active";
-import { applyBriefEdit, applyCvEditOps } from "./cv-edit-ops";
 import { getActiveCvDocument } from "./cv-active";
+import { applyBriefEdit, applyCvEditOps } from "./cv-edit-ops";
 import { generatePdf } from "./pdf";
 
 async function loadAcceptableMessage(input: {
@@ -28,9 +28,7 @@ async function loadAcceptableMessage(input: {
     throw badRequest("Message has no proposed edit to act on");
   }
   if (message.editStatus && message.editStatus !== "pending") {
-    throw conflict(
-      `Edit was already resolved (status: ${message.editStatus})`,
-    );
+    throw conflict(`Edit was already resolved (status: ${message.editStatus})`);
   }
   return message;
 }
@@ -147,7 +145,11 @@ export async function acceptEditForJob(input: {
     if (!updatedMessage || !updatedJob) {
       throw new Error("Failed to load message/job after accept-edit");
     }
-    return { kind: "cover-letter-edit", message: updatedMessage, job: updatedJob };
+    return {
+      kind: "cover-letter-edit",
+      message: updatedMessage,
+      job: updatedJob,
+    };
   }
 
   // brief-edit: write through to the active CV document's personal_brief.

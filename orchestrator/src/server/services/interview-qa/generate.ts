@@ -124,7 +124,10 @@ export async function generateInterviewPrep(
   }
 
   const { strategyMarkdown } = result.data;
-  if (typeof strategyMarkdown !== "string" || strategyMarkdown.trim().length === 0) {
+  if (
+    typeof strategyMarkdown !== "string" ||
+    strategyMarkdown.trim().length === 0
+  ) {
     return {
       success: false,
       error: "Model returned an empty interview strategy.",

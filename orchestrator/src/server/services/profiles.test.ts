@@ -87,7 +87,9 @@ describe.sequential("profiles service", () => {
       const created = await profilesRepo.createProfile({ name: "Pick me" });
       const result = await service.setDefaultProfile(created.id);
       expect(result?.id).toBe(created.id);
-      expect(await settingsRepo.getSetting("defaultProfileId")).toBe(created.id);
+      expect(await settingsRepo.getSetting("defaultProfileId")).toBe(
+        created.id,
+      );
     });
 
     it("returns null for a missing profile and leaves the pointer untouched", async () => {

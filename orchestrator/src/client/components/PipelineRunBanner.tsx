@@ -12,13 +12,13 @@ import type {
 } from "@shared/types";
 import { useQuery } from "@tanstack/react-query";
 import {
+  AlertTriangle,
   CheckCircle2,
   ChevronLeft,
   ChevronRight,
   Clock,
-  Loader2,
-  AlertTriangle,
   ExternalLink,
+  Loader2,
   RotateCcw,
   X,
   XCircle,
@@ -736,7 +736,7 @@ const CountValue: React.FC<{
   // this change exists to end. No button (there are no jobs to show), so the
   // note rides on a titled span instead.
   if (value <= 0) {
-    return note ? <span title={note}>{value}</span> : <>{value}</>;
+    return note ? <span title={note}>{value}</span> : value;
   }
   return (
     <button

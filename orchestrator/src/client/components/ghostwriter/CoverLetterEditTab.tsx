@@ -1,4 +1,5 @@
 import * as api from "@client/api";
+import { toast } from "@client/lib/toast";
 import { coverLetterJobBaseline } from "@shared/cover-letter-fields";
 import type { CoverLetterDocument, Job } from "@shared/types";
 import { useMutation } from "@tanstack/react-query";
@@ -12,7 +13,6 @@ import {
 } from "lucide-react";
 import type React from "react";
 import { useEffect, useRef, useState } from "react";
-import { toast } from "@client/lib/toast";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import { cn, copyTextToClipboard } from "@/lib/utils";
@@ -122,7 +122,11 @@ export const CoverLetterEditTab: React.FC<Props> = ({
   const buildPatch = (
     effectiveOverrides: Record<string, string>,
   ): Partial<Job> | null => {
-    const diffed = diffOverrides(effectiveOverrides, coverLetter.fields, defaults);
+    const diffed = diffOverrides(
+      effectiveOverrides,
+      coverLetter.fields,
+      defaults,
+    );
     const persistedOv = job.coverLetterFieldOverrides ?? {};
     const ovKeys = Object.keys(diffed);
     let ovDirty = ovKeys.length !== Object.keys(persistedOv).length;

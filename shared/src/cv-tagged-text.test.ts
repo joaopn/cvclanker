@@ -1,6 +1,6 @@
-import type { CvField } from "./types";
 import { describe, expect, it } from "vitest";
 import { parseTaggedText, serializeTaggedText } from "./cv-tagged-text";
+import type { CvField } from "./types";
 
 const SAMPLE_FIELDS: CvField[] = [
   { id: "basics.name", role: "name", value: "Ada Lovelace" },
@@ -57,8 +57,7 @@ describe("parseTaggedText", () => {
       { id: "a", role: "other", value: "x" },
       { id: "b", role: "other", value: "y" },
     ];
-    const text =
-      "--- a ---\nvalue-a\n\n# locked\n--- b ---\nvalue-b";
+    const text = "--- a ---\nvalue-a\n\n# locked\n--- b ---\nvalue-b";
     const result = parseTaggedText(text, fields);
     expect(result.ok).toBe(true);
     if (!result.ok) return;
@@ -152,8 +151,7 @@ describe("parseTaggedText", () => {
   });
 
   it("returns the FULL list of errors, not just the first", () => {
-    const text =
-      "stray\n--- nope.field ---\nx\n--- nope.field ---\ny";
+    const text = "stray\n--- nope.field ---\nx\n--- nope.field ---\ny";
     const result = parseTaggedText(text, SAMPLE_FIELDS);
     expect(result.ok).toBe(false);
     if (result.ok) return;

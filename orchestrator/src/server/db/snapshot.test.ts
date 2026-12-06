@@ -45,9 +45,9 @@ function makeSourceDb(path: string): void {
 function readSetting(path: string, key: string): string | undefined {
   const d = new Database(path, { readonly: true });
   try {
-    const row = d.prepare("SELECT value FROM settings WHERE key = ?").get(key) as
-      | { value: string }
-      | undefined;
+    const row = d
+      .prepare("SELECT value FROM settings WHERE key = ?")
+      .get(key) as { value: string } | undefined;
     return row?.value;
   } finally {
     d.close();
@@ -67,7 +67,10 @@ describe("exportSnapshot", () => {
     const source = join(workDir, "source.db");
     makeSourceDb(source);
 
-    const result = exportSnapshot({ includeSecrets: false, sourcePath: source });
+    const result = exportSnapshot({
+      includeSecrets: false,
+      sourcePath: source,
+    });
     try {
       expect(readSetting(result.path, SECRET_KEY)).toBeUndefined();
       expect(readSetting(result.path, "searchCountry")).toBe("Austria");
@@ -96,7 +99,10 @@ describe("exportSnapshot", () => {
     const source = join(workDir, "source.db");
     makeSourceDb(source);
 
-    const result = exportSnapshot({ includeSecrets: false, sourcePath: source });
+    const result = exportSnapshot({
+      includeSecrets: false,
+      sourcePath: source,
+    });
     try {
       expect(readSetting(result.path, "__backup_format_version")).toBe(
         String(BACKUP_FORMAT_VERSION),

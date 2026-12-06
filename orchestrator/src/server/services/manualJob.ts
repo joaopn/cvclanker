@@ -124,8 +124,7 @@ export async function tryStaticFetch(
     signal,
     headers: {
       "User-Agent": BROWSER_FETCH_UA,
-      Accept:
-        "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+      Accept: "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
       Referer: `${origin}/`,
     },
   });
@@ -383,9 +382,7 @@ function htmlElementToVerbatimText(root: Element): string {
     .replace(/^\s+|\s+$/g, "");
 }
 
-function extractLinkedinCriteria(
-  document: Document,
-): Record<string, string> {
+function extractLinkedinCriteria(document: Document): Record<string, string> {
   const items = document.querySelectorAll("li.description__job-criteria-item");
   const out: Record<string, string> = {};
   for (const item of Array.from(items)) {
@@ -472,9 +469,9 @@ function extractLinkedinFields(
   return { title, company, location, description, programmatic };
 }
 
-function getExtractorForHost(host: string):
-  | ((doc: Document, finalUrl: string) => ExtractedJobFields)
-  | null {
+function getExtractorForHost(
+  host: string,
+): ((doc: Document, finalUrl: string) => ExtractedJobFields) | null {
   if (host.endsWith("linkedin.com")) return extractLinkedinFields;
   return null;
 }
@@ -536,10 +533,8 @@ function extractFromHtml(html: string, finalUrl: string): FetchedJobContent {
   const textContent = cleanMultilineWhitespace(mainContent?.textContent || "");
 
   let enrichedContent = "";
-  if (hostFields.title)
-    enrichedContent += `Job Title: ${hostFields.title}\n`;
-  if (hostFields.company)
-    enrichedContent += `Company: ${hostFields.company}\n`;
+  if (hostFields.title) enrichedContent += `Job Title: ${hostFields.title}\n`;
+  if (hostFields.company) enrichedContent += `Company: ${hostFields.company}\n`;
   if (hostFields.location)
     enrichedContent += `Location: ${hostFields.location}\n`;
   if (hostFields.description) {
@@ -581,8 +576,7 @@ export async function fetchAndExtractJobContent(
   options: { signal?: AbortSignal; timeoutMs?: number } = {},
 ): Promise<FetchedJobContent> {
   const settings = await getEffectiveSettings();
-  const timeoutMs =
-    options.timeoutMs ?? settings.manualJobFetchTimeoutMs.value;
+  const timeoutMs = options.timeoutMs ?? settings.manualJobFetchTimeoutMs.value;
   const minExtracted = settings.manualJobFetchMinExtractedChars.value;
   const settleMs = settings.manualJobFetchBrowserSettleMs.value;
   const sizeCap = settings.maxFetchedJobHtmlChars.value;
@@ -709,13 +703,10 @@ export async function fetchAndExtractJobContent(
           if (tier2) {
             programmatic = tier2.draft;
             programmaticUsage = tier2.usage ?? null;
-            logger.info(
-              "manual-fetch tier-2 selector extraction succeeded",
-              {
-                url: originalUrl,
-                descriptionLength: tier2.draft.jobDescription?.length ?? 0,
-              },
-            );
+            logger.info("manual-fetch tier-2 selector extraction succeeded", {
+              url: originalUrl,
+              descriptionLength: tier2.draft.jobDescription?.length ?? 0,
+            });
           }
         } catch (err) {
           logger.warn("manual-fetch tier-2 errored; falling through", {
@@ -906,10 +897,7 @@ async function tryLlmSelectorExtraction(args: {
 
   const titleText = readTextBySelector(document, selectors.titleSelector);
   const employerText = readTextBySelector(document, selectors.employerSelector);
-  const locationText = readTextBySelector(
-    document,
-    selectors.locationSelector,
-  );
+  const locationText = readTextBySelector(document, selectors.locationSelector);
   const descriptionEl = trySelector(document, selectors.descriptionSelector);
   const descriptionText = descriptionEl
     ? htmlElementToVerbatimText(descriptionEl)

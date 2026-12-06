@@ -18,7 +18,9 @@ function parseMappingsJson(
   const source = typeof raw === "string" ? safeParse(raw) : raw;
   if (!source || typeof source !== "object" || Array.isArray(source)) return {};
   const out: Partial<Record<SourceConfigGlobalField, boolean>> = {};
-  for (const [key, value] of Object.entries(source as Record<string, unknown>)) {
+  for (const [key, value] of Object.entries(
+    source as Record<string, unknown>,
+  )) {
     if (typeof value === "boolean") {
       out[key as SourceConfigGlobalField] = value;
     }
@@ -51,7 +53,9 @@ function mapRow(row: ProviderInstanceDbRow): ProviderInstanceRow {
   };
 }
 
-export async function getAllProviderInstances(): Promise<ProviderInstanceRow[]> {
+export async function getAllProviderInstances(): Promise<
+  ProviderInstanceRow[]
+> {
   const rows = await db.select().from(providerInstances);
   return rows.map(mapRow);
 }

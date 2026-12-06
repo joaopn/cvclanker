@@ -108,8 +108,9 @@ export async function runTectonic(
  *   3. Else fall back to the tempDir root.
  */
 async function pickWorkDir(tempDir: string): Promise<string> {
-  const classPath = await findFirst(tempDir, (name) =>
-    name.endsWith(".cls") || name.endsWith(".sty"),
+  const classPath = await findFirst(
+    tempDir,
+    (name) => name.endsWith(".cls") || name.endsWith(".sty"),
   );
   if (classPath) return path.dirname(classPath);
 

@@ -125,13 +125,12 @@ export const UserProfilesPanel: React.FC<UserProfilesPanelProps> = ({
   const { switchState, activateProfile, startNewProfile, isPending } =
     useProfileSwitch();
   const [includeSecrets, setIncludeSecrets] = useState(false);
-  const [pendingImportFile, setPendingImportFile] = useState<File | null>(
-    null,
-  );
+  const [pendingImportFile, setPendingImportFile] = useState<File | null>(null);
   const [pendingActivate, setPendingActivate] =
     useState<StoredUserProfile | null>(null);
-  const [pendingDelete, setPendingDelete] =
-    useState<StoredUserProfile | null>(null);
+  const [pendingDelete, setPendingDelete] = useState<StoredUserProfile | null>(
+    null,
+  );
   const [confirmNew, setConfirmNew] = useState(false);
   const [newProfileName, setNewProfileName] = useState("");
   const [isExporting, setIsExporting] = useState(false);
@@ -232,19 +231,17 @@ export const UserProfilesPanel: React.FC<UserProfilesPanelProps> = ({
     >
       <div className="space-y-4 pt-2">
         <p className="text-xs text-muted-foreground">
-          A user profile is a whole database — jobs, CVs, cover letters,
-          search profiles, settings, and generated PDFs. Switch between them,
-          import a database file as a new profile, or export one as a single
-          portable file.
+          A user profile is a whole database — jobs, CVs, cover letters, search
+          profiles, settings, and generated PDFs. Switch between them, import a
+          database file as a new profile, or export one as a single portable
+          file.
         </p>
 
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <label className="flex items-start gap-2 text-xs text-muted-foreground">
             <Checkbox
               checked={includeSecrets}
-              onCheckedChange={(checked) =>
-                setIncludeSecrets(checked === true)
-              }
+              onCheckedChange={(checked) => setIncludeSecrets(checked === true)}
               disabled={busy || isExporting}
               className="mt-0.5"
             />
@@ -437,8 +434,8 @@ export const UserProfilesPanel: React.FC<UserProfilesPanelProps> = ({
               <span className="font-medium text-foreground">
                 {pendingImportFile?.name}
               </span>{" "}
-              will be stored as a new profile. Nothing about the current
-              profile changes — you can activate the import afterwards.
+              will be stored as a new profile. Nothing about the current profile
+              changes — you can activate the import afterwards.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
@@ -503,9 +500,9 @@ export const UserProfilesPanel: React.FC<UserProfilesPanelProps> = ({
             <AlertDialogTitle>Start a fresh profile?</AlertDialogTitle>
             <AlertDialogDescription>
               The current profile is stashed as a stored profile and the app
-              restarts into a brand-new empty install. Nothing is lost — you
-              can switch back at any time. Expect a re-login when
-              authentication is enabled.
+              restarts into a brand-new empty install. Nothing is lost — you can
+              switch back at any time. Expect a re-login when authentication is
+              enabled.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <Input

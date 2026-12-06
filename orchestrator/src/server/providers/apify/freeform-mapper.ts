@@ -62,7 +62,10 @@ export function parseMappingSpec(raw: string): FreeformMappingSpec {
 }
 
 function readPath(item: unknown, path: string): unknown {
-  const segments = path.split(".").map((s) => s.trim()).filter(Boolean);
+  const segments = path
+    .split(".")
+    .map((s) => s.trim())
+    .filter(Boolean);
   let cursor: unknown = item;
   for (const segment of segments) {
     if (cursor === null || cursor === undefined) return undefined;
@@ -110,8 +113,9 @@ export function applyFreeformMapping(
   if (!jobUrl || !title) return null;
 
   const employer =
-    asNonEmptyString(spec.employer ? readPath(item, spec.employer) : undefined) ??
-    "Unknown";
+    asNonEmptyString(
+      spec.employer ? readPath(item, spec.employer) : undefined,
+    ) ?? "Unknown";
 
   const result: CreateJobInput = {
     source: sourceId,

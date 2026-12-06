@@ -13,4 +13,8 @@ export function listProviders(): ProviderRunner[] {
   return Array.from(PROVIDERS.values());
 }
 
-export type { ProviderRunContext, ProviderRunner, ProviderActorTemplate } from "./types";
+export type {
+  ProviderActorTemplate,
+  ProviderRunContext,
+  ProviderRunner,
+} from "./types";

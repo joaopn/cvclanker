@@ -1,5 +1,5 @@
-import * as api from "@client/api";
 import type { ProviderInstanceTestResponse } from "@client/api";
+import * as api from "@client/api";
 import { queryKeys } from "@client/lib/queryKeys";
 import { toast } from "@client/lib/toast";
 import type {
@@ -71,9 +71,8 @@ export function ProviderInstanceCard({
   const [maxAgeDays, setMaxAgeDays] = useState<number | undefined>(
     instance.maxAgeDays,
   );
-  const [testResult, setTestResult] = useState<ProviderInstanceTestResponse | null>(
-    null,
-  );
+  const [testResult, setTestResult] =
+    useState<ProviderInstanceTestResponse | null>(null);
   const [confirmDelete, setConfirmDelete] = useState(false);
 
   useEffect(() => {
@@ -259,9 +258,7 @@ export function ProviderInstanceCard({
 
         <CardContent className="space-y-4">
           <div className="space-y-2">
-            <Label htmlFor={`actor-ref-${instance.id}`}>
-              Actor reference
-            </Label>
+            <Label htmlFor={`actor-ref-${instance.id}`}>Actor reference</Label>
             <Input
               id={`actor-ref-${instance.id}`}
               value={actorRef}
@@ -369,31 +366,29 @@ export function ProviderInstanceCard({
                 <code>employer</code>, <code>location</code>,{" "}
                 <code>jobDescription</code>, <code>datePosted</code>,{" "}
                 <code>isRemote</code>, <code>applicationLink</code>,{" "}
-                <code>salary</code>, <code>jobLevel</code>,{" "}
-                <code>jobType</code>.
+                <code>salary</code>, <code>jobLevel</code>, <code>jobType</code>
+                .
               </p>
             </div>
           ) : null}
 
           <div className="space-y-1 rounded-md border border-border/60 bg-muted/30 p-2 text-xs text-muted-foreground">
-            <p>
-              Available placeholders for the input template above:
-            </p>
+            <p>Available placeholders for the input template above:</p>
             <p className="font-mono">
               {(Object.keys(GLOBAL_FIELD_LABELS) as SourceConfigGlobalField[])
                 .map((field) => `{{${field}}}`)
                 .join("  ")}
             </p>
             <p>
-              Each is sourced from the Run modal's globals at run time. Use
-              only the ones your actor's input shape needs.
+              Each is sourced from the Run modal's globals at run time. Use only
+              the ones your actor's input shape needs.
             </p>
           </div>
 
           <details className="group">
             <summary className="cursor-pointer select-none text-xs font-semibold uppercase tracking-wider text-muted-foreground hover:text-foreground">
-              <ChevronDown className="inline h-3 w-3 align-text-bottom" />{" "}
-              Show raw
+              <ChevronDown className="inline h-3 w-3 align-text-bottom" /> Show
+              raw
             </summary>
             <div className="mt-3 space-y-3 text-xs">
               <div className="space-y-1">

@@ -13,8 +13,8 @@ import {
   watchJobActionBatch,
 } from "@client/lib/job-action-batches";
 import { toast } from "@client/lib/toast";
-import { useQuery } from "@tanstack/react-query";
 import type { Job, SuitabilityCategory } from "@shared/types.js";
+import { useQuery } from "@tanstack/react-query";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
   type ConfirmTailor,

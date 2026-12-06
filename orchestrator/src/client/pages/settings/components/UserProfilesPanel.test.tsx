@@ -2,8 +2,8 @@ import * as api from "@client/api";
 import { reloadApp, waitForServerRestart } from "@client/lib/restart-poll";
 import type {
   StoredUserProfile,
-  UserProfilesListResponse,
   UserProfileStats,
+  UserProfilesListResponse,
 } from "@shared/types";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
@@ -121,9 +121,7 @@ describe("UserProfilesPanel", () => {
   it("activates a stored profile through the confirm dialog and rides the restart", async () => {
     renderPanel();
 
-    fireEvent.click(
-      await screen.findByRole("button", { name: /activate/i }),
-    );
+    fireEvent.click(await screen.findByRole("button", { name: /activate/i }));
     fireEvent.click(
       await screen.findByRole("button", { name: /switch profile/i }),
     );
@@ -139,16 +137,12 @@ describe("UserProfilesPanel", () => {
     vi.mocked(waitForServerRestart).mockResolvedValue("timeout");
     renderPanel();
 
-    fireEvent.click(
-      await screen.findByRole("button", { name: /activate/i }),
-    );
+    fireEvent.click(await screen.findByRole("button", { name: /activate/i }));
     fireEvent.click(
       await screen.findByRole("button", { name: /switch profile/i }),
     );
 
-    expect(
-      await screen.findByText(/didn't come back/i),
-    ).toBeInTheDocument();
+    expect(await screen.findByText(/didn't come back/i)).toBeInTheDocument();
     expect(reloadApp).not.toHaveBeenCalled();
 
     fireEvent.click(screen.getByRole("button", { name: /reload/i }));
@@ -271,9 +265,7 @@ describe("UserProfilesPanel", () => {
       }),
       { target: { value: "  Side quest  " } },
     );
-    fireEvent.click(
-      screen.getByRole("button", { name: /start fresh/i }),
-    );
+    fireEvent.click(screen.getByRole("button", { name: /start fresh/i }));
 
     await waitFor(() =>
       expect(api.newUserProfile).toHaveBeenCalledWith("Side quest"),

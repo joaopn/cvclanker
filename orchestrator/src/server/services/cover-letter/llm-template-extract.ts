@@ -1,12 +1,12 @@
-import { LlmService } from "@server/services/llm/service";
-import type { JsonSchemaDefinition } from "@server/services/llm/types";
-import { resolveLlmModel } from "@server/services/modelSelection";
-import { loadPrompt } from "@server/services/prompts";
 import {
   buildPreviousAttemptBlock,
   type TemplateExtractPreviousAttempt,
 } from "@server/services/cv/llm-template-extract";
 import { extractMarkerIds } from "@server/services/cv/render-template";
+import { LlmService } from "@server/services/llm/service";
+import type { JsonSchemaDefinition } from "@server/services/llm/types";
+import { resolveLlmModel } from "@server/services/modelSelection";
+import { loadPrompt } from "@server/services/prompts";
 import { CV_FIELD_ROLES, type CvField } from "@shared/types";
 
 /**
@@ -29,7 +29,7 @@ const COVER_LETTER_TEMPLATE_EXTRACT_SCHEMA: JsonSchemaDefinition = {
       fieldsJson: {
         type: "string",
         description:
-          "Stringified JSON array of CvField entries: [{ id, role, value }]. Each id appears once as a `«id»` marker in templatedTex; each marker has a corresponding entry. Exactly one entry must have role=\"body\". The server JSON.parses this.",
+          'Stringified JSON array of CvField entries: [{ id, role, value }]. Each id appears once as a `«id»` marker in templatedTex; each marker has a corresponding entry. Exactly one entry must have role="body". The server JSON.parses this.',
       },
     },
     required: ["templatedTex", "fieldsJson"],
@@ -211,7 +211,7 @@ export async function llmCoverLetterTemplateExtract(
 
   if (bodyFieldId === null) {
     throw new CoverLetterTemplateExtractError(
-      "No field claims role=\"body\". Exactly one body field is required for the Generate step to fill.",
+      'No field claims role="body". Exactly one body field is required for the Generate step to fill.',
       "NO_BODY_FIELD",
     );
   }

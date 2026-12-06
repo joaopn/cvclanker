@@ -50,10 +50,7 @@ export async function insertRuntimeSecretIfAbsent(
   key: string,
   value: string,
 ): Promise<void> {
-  await db
-    .insert(runtimeSecrets)
-    .values({ key, value })
-    .onConflictDoNothing();
+  await db.insert(runtimeSecrets).values({ key, value }).onConflictDoNothing();
 }
 
 /** Sets the value and restamps `created_at`, whether or not the key existed. */

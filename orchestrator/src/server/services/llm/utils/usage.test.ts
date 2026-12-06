@@ -63,9 +63,10 @@ describe("extractUsage", () => {
   });
 
   it("returns one half when only one side is present", () => {
-    expect(
-      extractUsage({ usage: { prompt_tokens: 50 } }),
-    ).toEqual({ promptTokens: 50, completionTokens: null });
+    expect(extractUsage({ usage: { prompt_tokens: 50 } })).toEqual({
+      promptTokens: 50,
+      completionTokens: null,
+    });
   });
 });
 

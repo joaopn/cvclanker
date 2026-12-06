@@ -3,8 +3,8 @@ import { describe, expect, it } from "vitest";
 import {
   extractMarkerIds,
   markerFor,
-  renderTemplate,
   RenderTemplateError,
+  renderTemplate,
 } from "./render-template";
 
 describe("markerFor", () => {

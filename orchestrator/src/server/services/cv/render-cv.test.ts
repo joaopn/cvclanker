@@ -16,7 +16,8 @@ vi.mock("@server/repositories/jobs", () => ({
 }));
 
 vi.mock("@server/services/cv-active", () => ({
-  getActiveCvDocument: (...args: unknown[]) => mocks.getActiveCvDocument(...args),
+  getActiveCvDocument: (...args: unknown[]) =>
+    mocks.getActiveCvDocument(...args),
 }));
 
 vi.mock("@server/services/pdf", () => ({
@@ -77,13 +78,11 @@ describe("renderCvPdf", () => {
       tailoredFields: {},
     });
     const expectedPdfPath = "resume_job-fallback.pdf";
-    mocks.getJobById
-      .mockResolvedValueOnce(job)
-      .mockResolvedValueOnce({
-        ...job,
-        cvDocumentId: "cv-active",
-        pdfPath: expectedPdfPath,
-      });
+    mocks.getJobById.mockResolvedValueOnce(job).mockResolvedValueOnce({
+      ...job,
+      cvDocumentId: "cv-active",
+      pdfPath: expectedPdfPath,
+    });
     mocks.getActiveCvDocument.mockResolvedValue({ id: "cv-active" });
     mocks.generatePdf.mockResolvedValue({
       success: true,

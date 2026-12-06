@@ -4,16 +4,16 @@
 
 import { randomUUID } from "node:crypto";
 import { logger } from "@infra/logger";
+import { employerKey, IN_FLIGHT_STATUSES } from "@shared/company-in-flight";
 import {
   DateNormalizationError,
   normalizeDatePosted,
 } from "@shared/date-normalize";
 import {
-  extractExternalId,
   externalIdKey,
+  extractExternalId,
   normalizeTitleKey,
 } from "@shared/duplicate-identity";
-import { employerKey, IN_FLIGHT_STATUSES } from "@shared/company-in-flight";
 import { canonicalizeJobUrl } from "@shared/job-url";
 import { buildLocationEvidence } from "@shared/location-domain.js";
 import {

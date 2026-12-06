@@ -99,8 +99,7 @@ export const useFilteredJobs = (
           filtered = filtered.filter((job) => job.status === "skipped");
         } else {
           filtered = filtered.filter(
-            (job) =>
-              job.status === "closed" && job.outcome === closedSubFilter,
+            (job) => job.status === "closed" && job.outcome === closedSubFilter,
           );
         }
       }

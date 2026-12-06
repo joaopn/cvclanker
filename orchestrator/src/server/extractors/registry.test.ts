@@ -199,7 +199,12 @@ describe("extractor registry", () => {
     vi.mocked(discovery.loadManifestFromFile).mockResolvedValue(
       makeManifest("broken-schema", ["indeed"], "Broken", {
         fields: [
-          { key: "max_jobs_per_term", label: "Max", type: "number", default: "20" },
+          {
+            key: "max_jobs_per_term",
+            label: "Max",
+            type: "number",
+            default: "20",
+          },
         ],
         globalMappings: [
           {
@@ -228,7 +233,12 @@ describe("extractor registry", () => {
     vi.mocked(discovery.loadManifestFromFile).mockResolvedValue(
       makeManifest("good-schema", ["indeed"], "Good", {
         fields: [
-          { key: "max_jobs_per_term", label: "Max", type: "number", default: "20" },
+          {
+            key: "max_jobs_per_term",
+            label: "Max",
+            type: "number",
+            default: "20",
+          },
           { key: "searchCities", label: "Cities", type: "text", default: "" },
         ],
         globalMappings: [

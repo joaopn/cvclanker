@@ -143,7 +143,9 @@ function substituteNode(
   }
   if (node && typeof node === "object") {
     const out: Record<string, unknown> = {};
-    for (const [key, value] of Object.entries(node as Record<string, unknown>)) {
+    for (const [key, value] of Object.entries(
+      node as Record<string, unknown>,
+    )) {
       out[key] = substituteNode(value, placeholders);
     }
     return out;

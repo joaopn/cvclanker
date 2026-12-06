@@ -513,8 +513,16 @@ describe("ghostwriter service", () => {
   it("fills cv-edit `from` from the current field value (model sends only fieldId+to)", async () => {
     mocks.buildJobChatPromptContext.mockResolvedValue({
       job: { id: "job-1", title: "Eng", employer: "Acme", tailoredFields: {} },
-      cv: { id: "cv-1", fields: [{ id: "f1", role: "bullet", value: "old latex" }] },
-      style: { tone: "professional", formality: "medium", constraints: "", doNotUse: "" },
+      cv: {
+        id: "cv-1",
+        fields: [{ id: "f1", role: "bullet", value: "old latex" }],
+      },
+      style: {
+        tone: "professional",
+        formality: "medium",
+        constraints: "",
+        doNotUse: "",
+      },
       systemPrompt: "system prompt",
       jobSnapshot: '{"job":"snapshot"}',
       briefSnapshot: "brief",
@@ -578,7 +586,9 @@ describe("ghostwriter service", () => {
     expect(mocks.llmCallJson).toHaveBeenCalledTimes(2);
     // Second attempt must include the prior bad reply + a correction turn.
     const secondMessages = mocks.llmCallJson.mock.calls[1][0].messages;
-    expect(secondMessages.at(-1).content).toContain("previous reply was invalid");
+    expect(secondMessages.at(-1).content).toContain(
+      "previous reply was invalid",
+    );
     const updateArgs = mocks.repo.updateMessage.mock.calls.at(-1)?.[1];
     expect(updateArgs).toMatchObject({ status: "complete", content: "Fixed." });
   });

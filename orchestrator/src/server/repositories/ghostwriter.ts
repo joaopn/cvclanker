@@ -262,7 +262,9 @@ export async function updateMessage(
       ...(input.proposedEdit !== undefined
         ? { proposedEdit: input.proposedEdit }
         : {}),
-      ...(input.editStatus !== undefined ? { editStatus: input.editStatus } : {}),
+      ...(input.editStatus !== undefined
+        ? { editStatus: input.editStatus }
+        : {}),
       updatedAt: now,
     })
     .where(eq(jobChatMessages.id, messageId));

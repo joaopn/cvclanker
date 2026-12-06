@@ -1,15 +1,11 @@
 import { useActiveCv } from "@client/hooks/useActiveCv";
-import type {
-  BranchInfo,
-  CvFieldRole,
-  JobChatMessage,
-} from "@shared/types";
+import { toast } from "@client/lib/toast";
+import type { BranchInfo, CvFieldRole, JobChatMessage } from "@shared/types";
 import { Check, Copy, FileText, Pencil, RefreshCcw } from "lucide-react";
 import type React from "react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
-import { toast } from "@client/lib/toast";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { BranchNavigator } from "./BranchNavigator";

@@ -17,9 +17,13 @@ vi.mock("./cv-active", () => ({
   getActiveCvDocument: vi.fn(),
 }));
 
-const settingsMock = vi.hoisted(() => ({ cvSourceFormat: null as string | null }));
+const settingsMock = vi.hoisted(() => ({
+  cvSourceFormat: null as string | null,
+}));
 vi.mock("./settings", () => ({
-  getEffectiveSettings: async () => ({ cvSourceFormat: settingsMock.cvSourceFormat }),
+  getEffectiveSettings: async () => ({
+    cvSourceFormat: settingsMock.cvSourceFormat,
+  }),
 }));
 
 vi.mock("./prompts", () => ({
@@ -32,8 +36,11 @@ vi.mock("./prompts", () => ({
   }),
 }));
 
-import { buildFallbackSearchTerms, suggestOnboardingSearchTerms } from "./onboarding-search-terms";
 import { getActiveCvDocument } from "./cv-active";
+import {
+  buildFallbackSearchTerms,
+  suggestOnboardingSearchTerms,
+} from "./onboarding-search-terms";
 
 function makeCv(overrides: {
   personalBrief?: string;
@@ -89,10 +96,19 @@ describe("suggestOnboardingSearchTerms", () => {
   it("returns sanitized AI terms when generation succeeds", async () => {
     vi.mocked(getActiveCvDocument).mockResolvedValue(
       makeCv({
-        personalBrief: "Backend platform engineer with API and infra experience.",
+        personalBrief:
+          "Backend platform engineer with API and infra experience.",
         fields: [
-          { id: "summary.0", role: "summary", value: "Senior Backend Engineer" },
-          { id: "experience.0.title", role: "title", value: "Platform Engineer" },
+          {
+            id: "summary.0",
+            role: "summary",
+            value: "Senior Backend Engineer",
+          },
+          {
+            id: "experience.0.title",
+            role: "title",
+            value: "Platform Engineer",
+          },
         ],
       }),
     );
@@ -121,8 +137,16 @@ describe("suggestOnboardingSearchTerms", () => {
       makeCv({
         personalBrief: "Staff engineer focused on platform tooling.",
         fields: [
-          { id: "summary.0", role: "summary", value: "Staff Software Engineer" },
-          { id: "experience.0.title", role: "title", value: "Platform Engineer" },
+          {
+            id: "summary.0",
+            role: "summary",
+            value: "Staff Software Engineer",
+          },
+          {
+            id: "experience.0.title",
+            role: "title",
+            value: "Platform Engineer",
+          },
         ],
       }),
     );
@@ -142,10 +166,19 @@ describe("suggestOnboardingSearchTerms", () => {
   it("falls back to publication and skill hints when no headline or titles exist", async () => {
     vi.mocked(getActiveCvDocument).mockResolvedValue(
       makeCv({
-        personalBrief: "Backend platform engineer focused on distributed systems.",
+        personalBrief:
+          "Backend platform engineer focused on distributed systems.",
         fields: [
-          { id: "publications.0", role: "publication", value: "Developer Platform" },
-          { id: "skills.0", role: "skill", value: "Site Reliability Engineering" },
+          {
+            id: "publications.0",
+            role: "publication",
+            value: "Developer Platform",
+          },
+          {
+            id: "skills.0",
+            role: "skill",
+            value: "Site Reliability Engineering",
+          },
           { id: "skills.1", role: "skill", value: "Distributed Systems" },
         ],
       }),

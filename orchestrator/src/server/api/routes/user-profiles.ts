@@ -20,8 +20,8 @@ import {
   readProfileName,
   readProfileStats,
   stashLiveDb,
-  storeImportedProfile,
   storedProfilePath,
+  storeImportedProfile,
   writeProfileName,
 } from "@server/db/user-profiles";
 import { getPipelineStatus } from "@server/pipeline/index";
@@ -218,10 +218,9 @@ userProfilesRouter.post("/new", async (req: Request, res: Response) => {
     // Past closeDb() the live connection is gone — a restart is the only way
     // back to a serving state, whether or not the swap completed.
     if (swapStarted) {
-      logger.error(
-        "user profile stash failed after closing the DB — exiting",
-        { error: error instanceof Error ? error.message : String(error) },
-      );
+      logger.error("user profile stash failed after closing the DB — exiting", {
+        error: error instanceof Error ? error.message : String(error),
+      });
       exitAfterResponse(res);
     }
     fail(res, toAppError(error));

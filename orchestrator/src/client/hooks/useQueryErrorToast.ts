@@ -1,5 +1,5 @@
-import { useEffect, useRef } from "react";
 import { toast } from "@client/lib/toast";
+import { useEffect, useRef } from "react";
 
 /**
  * Shows a toast when a React Query `error` becomes non-null.

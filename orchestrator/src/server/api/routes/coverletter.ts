@@ -8,6 +8,8 @@ import {
 import { fail, ok } from "@infra/http";
 import { logger } from "@infra/logger";
 import * as repo from "@server/repositories/cover-letter-documents";
+import { getCoverLetterExtractionPromptDefault } from "@server/services/cover-letter/llm-template-extract";
+import { runCoverLetterUploadPipeline } from "@server/services/cover-letter/upload-pipeline";
 import { FlattenInputError } from "@server/services/cv/flatten-input";
 import {
   RenderTemplateError,
@@ -17,8 +19,6 @@ import {
   RunTectonicError,
   runTectonic,
 } from "@server/services/cv/run-tectonic";
-import { getCoverLetterExtractionPromptDefault } from "@server/services/cover-letter/llm-template-extract";
-import { runCoverLetterUploadPipeline } from "@server/services/cover-letter/upload-pipeline";
 import { getEffectiveSettings } from "@server/services/settings";
 import busboy from "busboy";
 import type { Request, Response } from "express";

@@ -18,8 +18,7 @@ vi.mock("./flatten-input", async (importActual) => {
 });
 
 vi.mock("./llm-template-extract", async (importActual) => {
-  const actual =
-    await importActual<typeof import("./llm-template-extract")>();
+  const actual = await importActual<typeof import("./llm-template-extract")>();
   return {
     ...actual,
     llmTemplateExtract: mocks.llmTemplateExtract,

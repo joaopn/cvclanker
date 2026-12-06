@@ -1,16 +1,17 @@
 import * as api from "@client/api";
 import { ApiClientError } from "@client/api";
+import { ActivityLogButton } from "@client/components/ActivityLogButton";
 import {
-  CompileLogViewer,
   AttemptLogViewer,
+  CompileLogViewer,
 } from "@client/components/cv/CompileLogViewer";
 import { CvTemplateEditor } from "@client/components/cv/CvTemplateEditor";
-import { PageHeader } from "@client/components/layout";
-import { ActivityLogButton } from "@client/components/ActivityLogButton";
 import { LlmStatusButton } from "@client/components/LlmStatusButton";
+import { PageHeader } from "@client/components/layout";
 import { useSettings } from "@client/hooks/useSettings";
 import { getCvFormatCopy } from "@client/lib/cv-format-copy";
 import { queryKeys } from "@client/lib/queryKeys";
+import { toast } from "@client/lib/toast";
 import type {
   CvDocument,
   CvDocumentSummary,
@@ -36,7 +37,6 @@ import {
   Upload,
 } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { toast } from "@client/lib/toast";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import {
   AlertDialog,

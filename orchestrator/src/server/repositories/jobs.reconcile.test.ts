@@ -1,8 +1,9 @@
 // @vitest-environment node
-import type { UpdateJobInput } from "@shared/types";
+
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import type { UpdateJobInput } from "@shared/types";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 describe.sequential("reconcileTransientStatuses", () => {

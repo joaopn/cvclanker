@@ -1,4 +1,5 @@
 import * as api from "@client/api";
+import { toast } from "@client/lib/toast";
 import type {
   CvFieldRole,
   JobChatMessage,
@@ -7,7 +8,6 @@ import type {
 import { useMutation } from "@tanstack/react-query";
 import { Check, Loader2, RefreshCcw, X } from "lucide-react";
 import type React from "react";
-import { toast } from "@client/lib/toast";
 import { Button } from "@/components/ui/button";
 
 type EditDiffCardProps = {

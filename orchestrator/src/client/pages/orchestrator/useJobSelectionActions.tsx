@@ -14,6 +14,12 @@ import {
   isJobActionProgressHidden,
   subscribeToJobActionProgressVisibility,
 } from "@client/lib/job-action-progress-visibility";
+import { toast } from "@client/lib/toast";
+import {
+  type JobStateSnapshot,
+  restoreJobStates,
+  snapshotJob,
+} from "@client/lib/undo";
 import type {
   JobAction,
   JobActionRequest,
@@ -21,8 +27,6 @@ import type {
   JobOutcome,
 } from "@shared/types.js";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { toast } from "@client/lib/toast";
-import { type JobStateSnapshot, restoreJobStates, snapshotJob } from "@client/lib/undo";
 import type { FilterTab } from "./constants";
 import {
   canClearScore,

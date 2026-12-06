@@ -20,8 +20,8 @@ import {
   readProfileName,
   readProfileStats,
   stashLiveDb,
-  storeImportedProfile,
   storedProfilePath,
+  storeImportedProfile,
   userProfilesDir,
   writeProfileName,
 } from "./user-profiles";

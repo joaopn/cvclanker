@@ -96,9 +96,7 @@ describe("CvPane", () => {
   it("Save persists only fields that diverge from defaults", async () => {
     apiMocks.updateJob.mockResolvedValue({ ...baseJob });
     const onJobUpdated = vi.fn();
-    renderWithQueryClient(
-      <CvPane job={baseJob} onJobUpdated={onJobUpdated} />,
-    );
+    renderWithQueryClient(<CvPane job={baseJob} onJobUpdated={onJobUpdated} />);
     fireEvent.click(screen.getByRole("button", { name: /^fields$/i }));
 
     const textareas = screen.getAllByRole("textbox");
@@ -179,9 +177,7 @@ describe("CvPane", () => {
 
     fireEvent.click(screen.getByRole("button", { name: /^raw$/i }));
 
-    const textareas = screen.getAllByRole(
-      "textbox",
-    ) as HTMLTextAreaElement[];
+    const textareas = screen.getAllByRole("textbox") as HTMLTextAreaElement[];
     const raw = textareas[textareas.length - 1];
     expect(raw.value).toContain("--- basics.name ---");
     expect(raw.value).toContain("Ada Lovelace");
@@ -194,9 +190,7 @@ describe("CvPane", () => {
 
     fireEvent.click(screen.getByRole("button", { name: /^raw$/i }));
 
-    const textareas = screen.getAllByRole(
-      "textbox",
-    ) as HTMLTextAreaElement[];
+    const textareas = screen.getAllByRole("textbox") as HTMLTextAreaElement[];
     const raw = textareas[textareas.length - 1];
     fireEvent.change(raw, {
       target: {
@@ -222,9 +216,7 @@ describe("CvPane", () => {
 
     fireEvent.click(screen.getByRole("button", { name: /^raw$/i }));
 
-    const textareas = screen.getAllByRole(
-      "textbox",
-    ) as HTMLTextAreaElement[];
+    const textareas = screen.getAllByRole("textbox") as HTMLTextAreaElement[];
     const raw = textareas[textareas.length - 1];
     fireEvent.change(raw, {
       target: { value: raw.value.replace("--- basics.name ---", "stray text") },
@@ -232,9 +224,7 @@ describe("CvPane", () => {
 
     fireEvent.click(screen.getByRole("button", { name: /save/i }));
 
-    expect(
-      await screen.findByText(/parse error/i),
-    ).toBeInTheDocument();
+    expect(await screen.findByText(/parse error/i)).toBeInTheDocument();
     expect(apiMocks.updateJob).not.toHaveBeenCalled();
   });
 
@@ -243,9 +233,7 @@ describe("CvPane", () => {
 
     fireEvent.click(screen.getByRole("button", { name: /^raw$/i }));
 
-    const textareas = screen.getAllByRole(
-      "textbox",
-    ) as HTMLTextAreaElement[];
+    const textareas = screen.getAllByRole("textbox") as HTMLTextAreaElement[];
     const raw = textareas[textareas.length - 1];
     fireEvent.change(raw, {
       target: { value: raw.value.replace("--- basics.name ---", "garbage") },
@@ -255,9 +243,7 @@ describe("CvPane", () => {
 
     // Errors should now be displayed under the Raw textarea, and the Raw
     // textarea is still present (sub-tab did not switch).
-    expect(
-      await screen.findByText(/parse error/i),
-    ).toBeInTheDocument();
+    expect(await screen.findByText(/parse error/i)).toBeInTheDocument();
     expect(raw).toBeInTheDocument();
   });
 });

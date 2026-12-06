@@ -25,7 +25,6 @@ export const JobListSplitter: React.FC<JobListSplitterProps> = ({
 }) => {
   return (
     <div
-      // biome-ignore lint/a11y/useSemanticElements: separator role on a div is the correct ARIA mapping for a resizable splitter
       role="separator"
       aria-orientation="vertical"
       aria-valuemin={minWidth}

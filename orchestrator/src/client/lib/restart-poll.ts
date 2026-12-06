@@ -21,9 +21,7 @@ function sleep(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
-export async function waitForServerRestart(): Promise<
-  "restarted" | "timeout"
-> {
+export async function waitForServerRestart(): Promise<"restarted" | "timeout"> {
   const deadline = Date.now() + RESTART_TIMEOUT_MS;
   let sawDown = false;
 

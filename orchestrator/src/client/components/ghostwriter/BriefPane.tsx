@@ -1,10 +1,10 @@
 import * as api from "@client/api";
 import { queryKeys } from "@client/lib/queryKeys";
+import { toast } from "@client/lib/toast";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Loader2, Mail, RefreshCcw, Save } from "lucide-react";
 import type React from "react";
 import { useCallback, useEffect, useState } from "react";
-import { toast } from "@client/lib/toast";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 

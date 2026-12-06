@@ -16,11 +16,11 @@ import { useMemo, useState } from "react";
 import { JobDescriptionMarkdown } from "@/client/components/JobDescriptionMarkdown";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
-import { FitAssessment } from "..";
 import { CompanyNameButton } from "../../pages/orchestrator/CompanyNameButton";
-import { FitIndicator } from "../ScoreIndicator";
+import { FitAssessment } from "..";
 import { KbdHint } from "../KbdHint";
 import { OpenJobListingButton } from "../OpenJobListingButton";
+import { FitIndicator } from "../ScoreIndicator";
 import { CollapsibleSection } from "./CollapsibleSection";
 import { getRenderableJobDescription } from "./helpers";
 

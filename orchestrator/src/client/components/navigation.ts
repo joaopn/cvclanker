@@ -1,7 +1,7 @@
 import {
   FileText,
-  LayoutDashboard,
   Layers,
+  LayoutDashboard,
   Mail,
   Network,
   Settings,

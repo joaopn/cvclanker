@@ -1,8 +1,5 @@
 import { toast as sonnerToast } from "sonner";
-import {
-  type ActivityLogKind,
-  appendActivityLogEntry,
-} from "./activityLog";
+import { type ActivityLogKind, appendActivityLogEntry } from "./activityLog";
 
 /**
  * Wraps sonner's `toast` so that every `toast.success / .error / .warning /
@@ -37,7 +34,9 @@ function coerceText(value: unknown): string {
   return "";
 }
 
-function extractDescription(options: ToastOptions | undefined): string | undefined {
+function extractDescription(
+  options: ToastOptions | undefined,
+): string | undefined {
   if (!options) return undefined;
   const description = (options as { description?: unknown }).description;
   if (description == null) return undefined;

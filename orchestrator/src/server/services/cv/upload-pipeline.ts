@@ -12,7 +12,7 @@ import {
   type TemplateExtractPreviousAttempt,
 } from "./llm-template-extract";
 import { pdftotextDiff } from "./pdftotext-diff";
-import { renderTemplate, RenderTemplateError } from "./render-template";
+import { RenderTemplateError, renderTemplate } from "./render-template";
 import { RunTectonicError, runTectonic } from "./run-tectonic";
 
 const DEFAULT_MAX_RETRIES = 3;

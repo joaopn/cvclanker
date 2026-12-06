@@ -14,7 +14,9 @@ function parseConfigJson(raw: unknown): Record<string, string> {
   const source = typeof raw === "string" ? safeParse(raw) : raw;
   if (!source || typeof source !== "object" || Array.isArray(source)) return {};
   const out: Record<string, string> = {};
-  for (const [key, value] of Object.entries(source as Record<string, unknown>)) {
+  for (const [key, value] of Object.entries(
+    source as Record<string, unknown>,
+  )) {
     if (typeof value === "string") out[key] = value;
   }
   return out;
@@ -27,7 +29,9 @@ function parseMappingsJson(
   const source = typeof raw === "string" ? safeParse(raw) : raw;
   if (!source || typeof source !== "object" || Array.isArray(source)) return {};
   const out: Partial<Record<SourceConfigGlobalField, boolean>> = {};
-  for (const [key, value] of Object.entries(source as Record<string, unknown>)) {
+  for (const [key, value] of Object.entries(
+    source as Record<string, unknown>,
+  )) {
     if (typeof value === "boolean") {
       out[key as SourceConfigGlobalField] = value;
     }

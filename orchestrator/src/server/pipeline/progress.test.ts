@@ -98,9 +98,7 @@ describe("pipeline progress source-stats tracking", () => {
     });
     progressHelpers.markSourceFailed("workingnomads", "boom: timeout");
 
-    const row = getProgress().sourceStats.find(
-      (r) => r.id === "workingnomads",
-    );
+    const row = getProgress().sourceStats.find((r) => r.id === "workingnomads");
     expect(row?.status).toBe("failed");
     expect(row?.error).toBe("boom: timeout");
     expect(row?.completedAt).toBeDefined();

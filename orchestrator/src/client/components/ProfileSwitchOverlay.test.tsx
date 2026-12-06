@@ -10,9 +10,7 @@ vi.mock("@client/lib/restart-poll", () => ({
 describe("ProfileSwitchOverlay", () => {
   it("renders nothing when idle", () => {
     render(<ProfileSwitchOverlay state={null} />);
-    expect(
-      screen.queryByText(/switching profile/i),
-    ).not.toBeInTheDocument();
+    expect(screen.queryByText(/switching profile/i)).not.toBeInTheDocument();
     expect(screen.queryByText(/didn't come back/i)).not.toBeInTheDocument();
   });
 

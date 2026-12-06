@@ -135,11 +135,9 @@ function unifiedDiff(a: string[], b: string[]): string {
 
 function runPdftotext(pdf: Uint8Array, timeoutMs: number): Promise<string> {
   return new Promise((resolve, reject) => {
-    const child = spawn(
-      PDFTOTEXT_BIN,
-      ["-layout", "-enc", "UTF-8", "-", "-"],
-      { stdio: ["pipe", "pipe", "pipe"] },
-    );
+    const child = spawn(PDFTOTEXT_BIN, ["-layout", "-enc", "UTF-8", "-", "-"], {
+      stdio: ["pipe", "pipe", "pipe"],
+    });
 
     let stdout = "";
     let stderr = "";

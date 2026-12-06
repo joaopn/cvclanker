@@ -1,4 +1,5 @@
 import * as api from "@client/api";
+import { toast } from "@client/lib/toast";
 import type {
   BranchInfo,
   Job,
@@ -9,7 +10,6 @@ import { Settings2 } from "lucide-react";
 import type React from "react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { toast } from "@client/lib/toast";
 import {
   AlertDialog,
   AlertDialogAction,

@@ -11,7 +11,9 @@ describe("normalizeDatePosted", () => {
 
   it("converts Unix-ms numeric strings to ISO", () => {
     // 2026-04-25T00:00:00.000Z
-    expect(normalizeDatePosted("1777075200000")).toBe("2026-04-25T00:00:00.000Z");
+    expect(normalizeDatePosted("1777075200000")).toBe(
+      "2026-04-25T00:00:00.000Z",
+    );
   });
 
   it("converts numeric Unix-ms inputs to ISO", () => {

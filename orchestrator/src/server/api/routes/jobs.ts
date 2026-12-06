@@ -9,7 +9,6 @@ import {
 } from "@infra/errors";
 import { fail, ok } from "@infra/http";
 import { logger } from "@infra/logger";
-import { employerKey, isInFlightStatus } from "@shared/company-in-flight";
 import { setupSse, startSseHeartbeat, writeSseData } from "@infra/sse";
 import {
   generateFinalPdf,
@@ -17,20 +16,19 @@ import {
   summarizeJob,
 } from "@server/pipeline/index";
 import { getJobPdfHead } from "@server/repositories/job-pdfs";
-import { looksLikeZip } from "@server/services/cv/html/zip-reader";
 import * as jobsRepo from "@server/repositories/jobs";
-import * as settingsRepo from "@server/repositories/settings";
 import { getActivePersonalBrief } from "@server/services/brief";
 import { generateCoverLetter } from "@server/services/cover-letter/generate";
 import { renderCoverLetterPdf } from "@server/services/cover-letter/render";
-import { generateInterviewPrep } from "@server/services/interview-qa/generate";
-import { resetRateLimitBudget } from "@server/services/llm/rate-limit-budget";
 import {
   buildCvText,
   recomputeAtsCoverage,
 } from "@server/services/cv/ats-coverage";
+import { resolveCvSourceFormat } from "@server/services/cv/cv-format";
+import { looksLikeZip } from "@server/services/cv/html/zip-reader";
 import { renderCvPdf } from "@server/services/cv/render-cv";
 import { getActiveCvDocument } from "@server/services/cv-active";
+import { generateInterviewPrep } from "@server/services/interview-qa/generate";
 import {
   cancelJobActionBatch,
   getJobActionBatches,
@@ -39,10 +37,9 @@ import {
   subscribeToJobActionBatches,
 } from "@server/services/job-actions/batch-store";
 import { LLM_DRIVING_ACTIONS } from "@server/services/job-actions/llm-actions";
-import { isUrlImportRunning } from "@server/services/url-import/batch-store";
-import { splitTailoringFailure } from "@shared/tailoring-failure";
 import { isJobScoringEnabled } from "@server/services/job-scoring-settings";
 import { fetchLinkedinLiveStatus } from "@server/services/live-status";
+import { resetRateLimitBudget } from "@server/services/llm/rate-limit-budget";
 import { fetchJobDraft } from "@server/services/manualJob";
 import {
   buildRescrapeUpdate,
@@ -53,13 +50,14 @@ import {
   JobNotScoreableError,
   scoreJobSuitability,
 } from "@server/services/scorer";
-import { resolveCvSourceFormat } from "@server/services/cv/cv-format";
 import { getEffectiveSettings } from "@server/services/settings";
+import { isUrlImportRunning } from "@server/services/url-import/batch-store";
+import { employerKey, isInFlightStatus } from "@shared/company-in-flight";
 import { extractExternalId } from "@shared/duplicate-identity";
 import { settingsRegistry } from "@shared/settings-registry";
+import { splitTailoringFailure } from "@shared/tailoring-failure";
 import {
   APPLICATION_OUTCOMES,
-  SUITABILITY_CATEGORIES,
   type DuplicateJobGroupsResponse,
   JOB_SEARCH_LOCKS,
   type Job,
@@ -72,6 +70,7 @@ import {
   type JobStatus,
   type JobsListResponse,
   type JobsRevisionResponse,
+  SUITABILITY_CATEGORIES,
 } from "@shared/types";
 import { type Request, type Response, Router } from "express";
 import { z } from "zod";
@@ -746,10 +745,11 @@ async function executeJobActionForJob(
 
     if (action === "rescrape") {
       if (job.status === "processing") {
-        throw badRequest(
-          `Job is not rescrapable from status "${job.status}"`,
-          { jobId, status: job.status, disallowedStatus: "processing" },
-        );
+        throw badRequest(`Job is not rescrapable from status "${job.status}"`, {
+          jobId,
+          status: job.status,
+          disallowedStatus: "processing",
+        });
       }
       if (!isRescrapableUrl(job.jobUrl)) {
         throw badRequest("Job has no rescrapable URL", {
@@ -2309,20 +2309,17 @@ jobsRouter.post(
  * substituting `tailoredFields` (per-field override map) into the
  * pinned CV doc's templated tex. No LLM call — just template + tectonic.
  */
-jobsRouter.post(
-  "/:id/render-cv",
-  async (req: Request, res: Response) => {
-    try {
-      const result = await renderCvPdf({ jobId: req.params.id });
-      if (!result.success) {
-        return fail(res, badRequest(result.error ?? "CV render failed"));
-      }
-      ok(res, result.job);
-    } catch (error) {
-      fail(res, toAppError(error));
+jobsRouter.post("/:id/render-cv", async (req: Request, res: Response) => {
+  try {
+    const result = await renderCvPdf({ jobId: req.params.id });
+    if (!result.success) {
+      return fail(res, badRequest(result.error ?? "CV render failed"));
     }
-  },
-);
+    ok(res, result.job);
+  } catch (error) {
+    fail(res, toAppError(error));
+  }
+});
 
 /**
  * POST /api/jobs/:id/apply - Mark a job as applied

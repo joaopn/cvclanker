@@ -1,3 +1,7 @@
+import { cvDownloadTarget } from "@client/lib/cv-download";
+import { toast } from "@client/lib/toast";
+import { restoreJobStates, snapshotJob } from "@client/lib/undo";
+import { useUndo } from "@client/pages/orchestrator/useUndoController";
 import { extractBoard } from "@shared/duplicate-identity";
 import type { Job } from "@shared/types.js";
 import {
@@ -16,7 +20,7 @@ import {
 } from "lucide-react";
 import type React from "react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { toast } from "@client/lib/toast";
+import { getRenderableJobDescription } from "@/client/lib/jobDescription";
 import { Button, buttonVariants } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -26,11 +30,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { buildDownloadFilename } from "@/lib/download-filename";
-import { cvDownloadTarget } from "@client/lib/cv-download";
 import { cn, copyTextToClipboard, formatJobForWebhook } from "@/lib/utils";
-import { getRenderableJobDescription } from "@/client/lib/jobDescription";
-import { restoreJobStates, snapshotJob } from "@client/lib/undo";
-import { useUndo } from "@client/pages/orchestrator/useUndoController";
 import * as api from "../api";
 import {
   useMarkAsAppliedMutation,
@@ -57,8 +57,8 @@ import { JobDetailsEditDrawer } from "./JobDetailsEditDrawer";
 import { KbdHint } from "./KbdHint";
 import { OpenJobListingButton } from "./OpenJobListingButton";
 import { ReadySummaryAccordion } from "./ReadySummaryAccordion";
-import { FitIndicator } from "./ScoreIndicator";
 import { buildReadyPanelGoogleDorks } from "./ready-panel-google-dorks";
+import { FitIndicator } from "./ScoreIndicator";
 
 const TAILOR_PANEL_STORAGE_KEY = "cvclanker:tailorPanel:rightWidth";
 const TAILOR_PANEL_DEFAULT_WIDTH = 380;
@@ -250,7 +250,9 @@ export const ReadyPanel: React.FC<ReadyPanelProps> = ({
       await onJobUpdated();
     } catch (error) {
       const message =
-        error instanceof Error ? error.message : "Failed to refresh ATS coverage";
+        error instanceof Error
+          ? error.message
+          : "Failed to refresh ATS coverage";
       toast.error(message);
     } finally {
       setIsRefreshingAts(false);
@@ -597,10 +599,7 @@ export const ReadyPanel: React.FC<ReadyPanelProps> = ({
           </DropdownMenu>
         </div>
 
-        <div
-          className="grid flex-1 min-h-0 gap-0"
-          style={tailorGridStyle}
-        >
+        <div className="grid flex-1 min-h-0 gap-0" style={tailorGridStyle}>
           <div className="flex min-h-0 min-w-0 flex-col">
             {activeTab === "tailor-cv" ? (
               <div className="flex h-full min-h-0 flex-col gap-3">

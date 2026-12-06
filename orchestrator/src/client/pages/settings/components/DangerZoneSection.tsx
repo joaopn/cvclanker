@@ -4,9 +4,9 @@ import {
   STATUS_DESCRIPTIONS,
 } from "@client/pages/settings/constants";
 import {
+  type JobStatus,
   SUITABILITY_CATEGORIES,
   SUITABILITY_CATEGORY_LABELS,
-  type JobStatus,
   type SuitabilityCategory,
 } from "@shared/types";
 import { AlertTriangle, Trash2 } from "lucide-react";
@@ -49,8 +49,9 @@ export const DangerZoneSection: React.FC<DangerZoneSectionProps> = ({
   isSaving,
   layoutMode,
 }) => {
-  const [selectedCategory, setSelectedCategory] =
-    useState<SuitabilityCategory | "">("");
+  const [selectedCategory, setSelectedCategory] = useState<
+    SuitabilityCategory | ""
+  >("");
   const isValidCategory = selectedCategory !== "";
   const historyStatusesSelected = statusesToClear.filter(
     (status) => status === "closed" || status === "skipped",

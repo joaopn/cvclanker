@@ -93,9 +93,7 @@ export async function getCvDocumentById(
   return row ? mapRow(row) : null;
 }
 
-export async function getCvDocumentArchive(
-  id: string,
-): Promise<Buffer | null> {
+export async function getCvDocumentArchive(id: string): Promise<Buffer | null> {
   const [row] = await db
     .select({ originalArchive: cvDocuments.originalArchive })
     .from(cvDocuments)

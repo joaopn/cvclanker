@@ -82,13 +82,12 @@ export function AddActorDialog({
   const [mode, setMode] = useState<Mode>(
     templates.length > 0 ? "template" : "custom",
   );
-  const [templateId, setTemplateId] = useState<string>(
-    templates[0]?.id ?? "",
-  );
+  const [templateId, setTemplateId] = useState<string>(templates[0]?.id ?? "");
   const [label, setLabel] = useState("");
   const [actorRef, setActorRef] = useState("");
-  const [inputTemplateJson, setInputTemplateJson] =
-    useState(FREEFORM_INPUT_STARTER);
+  const [inputTemplateJson, setInputTemplateJson] = useState(
+    FREEFORM_INPUT_STARTER,
+  );
   const [outputMappingJson, setOutputMappingJson] = useState(
     FREEFORM_OUTPUT_STARTER,
   );
@@ -240,7 +239,8 @@ export function AddActorDialog({
               disabled={mode === "template"}
             />
             <p className="text-xs text-muted-foreground">
-              From the actor's Apify URL: e.g. <code>curious_coder/linkedin-jobs-scraper</code>.
+              From the actor's Apify URL: e.g.{" "}
+              <code>curious_coder/linkedin-jobs-scraper</code>.
             </p>
           </div>
 
@@ -254,14 +254,12 @@ export function AddActorDialog({
               className="font-mono text-xs"
             />
             <p className="text-xs text-muted-foreground">
-              Placeholders:{" "}
-              <code>{"{{searchTerms}}"}</code>{" "}
-              <code>{"{{city}}"}</code>{" "}
-              <code>{"{{country}}"}</code>{" "}
+              Placeholders: <code>{"{{searchTerms}}"}</code>{" "}
+              <code>{"{{city}}"}</code> <code>{"{{country}}"}</code>{" "}
               <code>{"{{workplaceTypes}}"}</code>{" "}
-              <code>{"{{maxJobsPerTerm}}"}</code>
-              . Each placeholder must be the entire string value of its JSON
-              field; arrays/numbers substitute structurally.
+              <code>{"{{maxJobsPerTerm}}"}</code>. Each placeholder must be the
+              entire string value of its JSON field; arrays/numbers substitute
+              structurally.
             </p>
           </div>
 
@@ -337,8 +335,8 @@ export function AddActorDialog({
               />
               <p className="text-xs text-muted-foreground">
                 Map each <code>CreateJobInput</code> field to a dot-path in the
-                actor's output item. <code>jobUrl</code> and{" "}
-                <code>title</code> are required; the rest are optional.
+                actor's output item. <code>jobUrl</code> and <code>title</code>{" "}
+                are required; the rest are optional.
               </p>
             </div>
           ) : null}

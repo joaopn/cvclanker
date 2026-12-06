@@ -3,7 +3,6 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
   buildPreviousAttemptBlock,
   llmTemplateExtract,
-  TemplateExtractError,
 } from "./llm-template-extract";
 
 const callJsonMock = vi.fn();
@@ -133,9 +132,7 @@ describe("llmTemplateExtract", () => {
       success: true,
       data: {
         templatedTex: "«x»",
-        fieldsJson: JSON.stringify([
-          { id: "x", role: "magical", value: "A" },
-        ]),
+        fieldsJson: JSON.stringify([{ id: "x", role: "magical", value: "A" }]),
         personalBrief: "x",
       },
     });

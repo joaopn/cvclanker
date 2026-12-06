@@ -1,8 +1,8 @@
-import * as api from "@client/api";
 import type { SourceConfigsExtractorEntry } from "@client/api";
-import { PageHeader, PageMain } from "@client/components/layout";
+import * as api from "@client/api";
 import { ActivityLogButton } from "@client/components/ActivityLogButton";
 import { LlmStatusButton } from "@client/components/LlmStatusButton";
+import { PageHeader, PageMain } from "@client/components/layout";
 import { queryKeys } from "@client/lib/queryKeys";
 import { toast } from "@client/lib/toast";
 import {
@@ -89,9 +89,7 @@ export function SourcesPage() {
             {query.isError ? (
               <p className="text-sm text-destructive">
                 Failed to load sources:{" "}
-                {query.error instanceof Error
-                  ? query.error.message
-                  : "unknown"}
+                {query.error instanceof Error ? query.error.message : "unknown"}
               </p>
             ) : null}
             {query.data
@@ -115,7 +113,8 @@ interface ExtractorCardProps {
 
 function ExtractorCard({ entry }: ExtractorCardProps) {
   const queryClient = useQueryClient();
-  const { row, schema, displayName, providesSources, effectiveSettings } = entry;
+  const { row, schema, displayName, providesSources, effectiveSettings } =
+    entry;
   const [enabled, setEnabled] = useState(row.enabled);
   const [config, setConfig] = useState<Record<string, string>>(row.config);
   const [mappings, setMappings] = useState<

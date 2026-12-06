@@ -11,11 +11,7 @@ import { Button } from "@/components/ui/button";
  * for `fixed` positioning and clip the overlay to that ancestor's box —
  * PageHeader's `backdrop-blur` header is exactly such an ancestor.
  */
-export function ProfileSwitchOverlay({
-  state,
-}: {
-  state: ProfileSwitchState;
-}) {
+export function ProfileSwitchOverlay({ state }: { state: ProfileSwitchState }) {
   if (state === null) return null;
 
   return createPortal(
@@ -25,8 +21,8 @@ export function ProfileSwitchOverlay({
           <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
           <div className="text-base font-medium">Switching profile…</div>
           <p className="max-w-sm text-sm text-muted-foreground">
-            The app is restarting into the selected profile. You may need
-            to log in again.
+            The app is restarting into the selected profile. You may need to log
+            in again.
           </p>
         </>
       ) : (

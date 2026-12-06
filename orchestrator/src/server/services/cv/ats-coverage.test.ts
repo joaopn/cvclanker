@@ -16,9 +16,7 @@ describe("recomputeAtsCoverage", () => {
   });
 
   it("matches case-insensitively but preserves the original casing", () => {
-    const result = recomputeAtsCoverage("expert in GRAPHQL apis", [
-      "GraphQL",
-    ]);
+    const result = recomputeAtsCoverage("expert in GRAPHQL apis", ["GraphQL"]);
     expect(result.matched).toEqual(["GraphQL"]);
     expect(result.skipped).toEqual([]);
   });

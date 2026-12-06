@@ -162,7 +162,10 @@ function validateCvEditArgs(
       ? (args as { edits?: unknown }).edits
       : undefined;
   if (!Array.isArray(edits) || edits.length === 0) {
-    return { ok: false, error: "propose_cv_edit.edits must be a non-empty array" };
+    return {
+      ok: false,
+      error: "propose_cv_edit.edits must be a non-empty array",
+    };
   }
   const ops: JobChatProposedCvEditOp[] = [];
   for (const raw of edits) {
@@ -171,11 +174,12 @@ function validateCvEditArgs(
         ? (raw as { fieldId?: unknown }).fieldId
         : undefined;
     const to =
-      raw && typeof raw === "object"
-        ? (raw as { to?: unknown }).to
-        : undefined;
+      raw && typeof raw === "object" ? (raw as { to?: unknown }).to : undefined;
     if (typeof fieldId !== "string" || !fieldId) {
-      return { ok: false, error: "each CV edit needs a non-empty string fieldId" };
+      return {
+        ok: false,
+        error: "each CV edit needs a non-empty string fieldId",
+      };
     }
     if (typeof to !== "string" || !to.trim()) {
       return {
@@ -210,7 +214,10 @@ function validateChatResponse(
     return { ok: false, error: "missing required non-empty string 'message'" };
   }
   if (!Array.isArray(raw.toolCalls)) {
-    return { ok: false, error: "'toolCalls' must be an array (use [] for none)" };
+    return {
+      ok: false,
+      error: "'toolCalls' must be an array (use [] for none)",
+    };
   }
 
   const message = raw.message.trim();
@@ -283,7 +290,8 @@ function validateChatResponse(
   }
 
   // name === "edit_brief"
-  const obj = args && typeof args === "object" ? (args as Record<string, unknown>) : {};
+  const obj =
+    args && typeof args === "object" ? (args as Record<string, unknown>) : {};
   const append = typeof obj.append === "string" ? obj.append.trim() : "";
   const replace = typeof obj.replace === "string" ? obj.replace.trim() : "";
   if (!append && !replace) {
@@ -542,7 +550,10 @@ async function runAssistantReply(
       content: string;
     }> = [
       { role: "system", content: context.systemPrompt },
-      { role: "system", content: `Job Context (JSON):\n${context.jobSnapshot}` },
+      {
+        role: "system",
+        content: `Job Context (JSON):\n${context.jobSnapshot}`,
+      },
       {
         role: "system",
         content: `Candidate Brief:\n${context.briefSnapshot || "No personal brief available."}`,
@@ -611,7 +622,7 @@ async function runAssistantReply(
           role: "user",
           content:
             `Your previous reply was invalid: ${lastValidationError}. ` +
-            'Reply with ONLY a JSON object matching the required schema: a ' +
+            "Reply with ONLY a JSON object matching the required schema: a " +
             'non-empty "message" string and a "toolCalls" array (use [] when ' +
             "no edit is needed). Do not include any text outside the JSON.",
         },

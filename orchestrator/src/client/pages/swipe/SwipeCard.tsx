@@ -6,19 +6,19 @@
  */
 
 import { FitAssessment } from "@client/components/FitAssessment";
-import { FitIndicator } from "@client/components/ScoreIndicator";
 import { JobDescriptionMarkdown } from "@client/components/JobDescriptionMarkdown";
+import { FitIndicator } from "@client/components/ScoreIndicator";
 import type { Job } from "@shared/types.js";
 import {
-  type PanInfo,
   animate,
   motion,
+  type PanInfo,
   useMotionValue,
   useTransform,
 } from "framer-motion";
 import { Building2, MapPin, Users, Wallet } from "lucide-react";
-import { forwardRef, useImperativeHandle } from "react";
 import type React from "react";
+import { forwardRef, useImperativeHandle } from "react";
 import {
   Accordion,
   AccordionContent,

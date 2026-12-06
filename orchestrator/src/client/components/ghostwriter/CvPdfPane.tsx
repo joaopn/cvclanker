@@ -29,8 +29,8 @@ export const CvPdfPane: React.FC<CvPdfPaneProps> = ({ job, tabSwitch }) => {
             No PDF rendered yet
           </div>
           <p className="max-w-[260px] text-xs text-muted-foreground/80">
-            Tailor the job to generate a CV PDF, or click "Re-tailor with
-            brief" below to retry.
+            Tailor the job to generate a CV PDF, or click "Re-tailor with brief"
+            below to retry.
           </p>
         </div>
       </div>

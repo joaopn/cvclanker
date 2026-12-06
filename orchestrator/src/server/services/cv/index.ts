@@ -1,39 +1,45 @@
 export {
-  flattenInput,
-  FlattenInputError,
   type FlattenInputArgs,
+  FlattenInputError,
   type FlattenInputResult,
+  flattenInput,
 } from "./flatten-input";
 export {
-  llmAdjustContent,
   type AdjustContentArgs,
   type AdjustContentResult,
   type AdjustFieldPatch,
+  llmAdjustContent,
 } from "./llm-adjust-content";
-export { renderCv, RenderCvError } from "./render";
-export {
-  extractMarkerIds,
-  markerFor,
-  renderTemplate,
-  RenderTemplateError,
-} from "./render-template";
-export {
-  comparePdftotextOutput,
-  pdftotextDiff,
-  PdftotextDiffError,
-  type PdftotextDiffArgs,
-  type PdftotextDiffResult,
-} from "./pdftotext-diff";
+export { GenerateBriefError, generateBrief } from "./llm-generate-brief";
 export {
   buildPreviousAttemptBlock,
   getExtractionPromptDefault,
   llmTemplateExtract,
-  TemplateExtractError,
   type TemplateExtractArgs,
+  TemplateExtractError,
   type TemplateExtractPreviousAttempt,
   type TemplateExtractResult,
 } from "./llm-template-extract";
-export { generateBrief, GenerateBriefError } from "./llm-generate-brief";
+export {
+  comparePdftotextOutput,
+  type PdftotextDiffArgs,
+  PdftotextDiffError,
+  type PdftotextDiffResult,
+  pdftotextDiff,
+} from "./pdftotext-diff";
+export { RenderCvError, renderCv } from "./render";
+export {
+  extractMarkerIds,
+  markerFor,
+  RenderTemplateError,
+  renderTemplate,
+} from "./render-template";
+export {
+  type RunTectonicArgs,
+  RunTectonicError,
+  type RunTectonicResult,
+  runTectonic,
+} from "./run-tectonic";
 export {
   runUploadPipeline,
   type UploadPipelineArgs,
@@ -42,9 +48,3 @@ export {
   type UploadPipelineResult,
   type UploadPipelineSuccess,
 } from "./upload-pipeline";
-export {
-  runTectonic,
-  RunTectonicError,
-  type RunTectonicArgs,
-  type RunTectonicResult,
-} from "./run-tectonic";

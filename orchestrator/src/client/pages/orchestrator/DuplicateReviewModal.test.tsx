@@ -16,7 +16,9 @@ vi.mock("@client/lib/toast", () => ({
 
 import { DuplicateReviewModal } from "./DuplicateReviewModal";
 
-function jobItem(overrides: Partial<JobListItem> & { id: string }): JobListItem {
+function jobItem(
+  overrides: Partial<JobListItem> & { id: string },
+): JobListItem {
   return {
     source: "linkedin",
     sourceLabel: "LinkedIn",
@@ -54,7 +56,11 @@ const group = (): DuplicateJobGroup => ({
   title: "Senior Data Engineer",
   employer: "Acme Corp",
   jobs: [
-    jobItem({ id: "j1", sourceLabel: "LinkedIn", suitabilityCategory: "good_fit" }),
+    jobItem({
+      id: "j1",
+      sourceLabel: "LinkedIn",
+      suitabilityCategory: "good_fit",
+    }),
     jobItem({
       id: "j2",
       sourceLabel: "Indeed",

@@ -1,8 +1,8 @@
 import type { JobListItem } from "@shared/types.js";
 import { Loader2 } from "lucide-react";
 import {
-  type ReactNode,
   forwardRef,
+  type ReactNode,
   useImperativeHandle,
   useRef,
   useState,

@@ -7,10 +7,10 @@ import {
 import { useHotkeys } from "@client/hooks/useHotkeys";
 import { useSettings } from "@client/hooks/useSettings";
 import { cvDownloadTarget } from "@client/lib/cv-download";
-import { SHORTCUTS, isShortcutInScope } from "@client/lib/shortcut-map";
+import { isShortcutInScope, SHORTCUTS } from "@client/lib/shortcut-map";
+import { toast } from "@client/lib/toast";
 import type { Job, JobAction, JobListItem } from "@shared/types.js";
 import { useCallback, useRef } from "react";
-import { toast } from "@client/lib/toast";
 import { buildDownloadFilename } from "@/lib/download-filename";
 import type { FilterTab } from "./constants";
 import { tabs } from "./constants";

@@ -1,11 +1,11 @@
 import * as api from "@client/api";
 import { useActiveCoverLetter } from "@client/hooks/useActiveCoverLetter";
+import { toast } from "@client/lib/toast";
 import type { Job } from "@shared/types";
 import { useMutation } from "@tanstack/react-query";
 import { Copy, Loader2, Mail, Save } from "lucide-react";
 import type React from "react";
 import { useEffect, useRef, useState } from "react";
-import { toast } from "@client/lib/toast";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { cn, copyTextToClipboard } from "@/lib/utils";

@@ -38,9 +38,10 @@ describe("sanitizeUnknown — sensitive key redaction", () => {
   });
 
   it("safelist is case-insensitive", () => {
-    expect(
-      sanitizeUnknown({ PromptTokens: 1, COMPLETIONTOKENS: 2 }),
-    ).toEqual({ PromptTokens: 1, COMPLETIONTOKENS: 2 });
+    expect(sanitizeUnknown({ PromptTokens: 1, COMPLETIONTOKENS: 2 })).toEqual({
+      PromptTokens: 1,
+      COMPLETIONTOKENS: 2,
+    });
   });
 
   it("redacts password / secret / cookie / credential", () => {

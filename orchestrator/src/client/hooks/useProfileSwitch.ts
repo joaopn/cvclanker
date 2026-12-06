@@ -33,9 +33,7 @@ export function useProfileSwitch() {
       void beginSwitch();
     },
     onError: (error) => {
-      toast.error(
-        error instanceof Error ? error.message : "Activation failed",
-      );
+      toast.error(error instanceof Error ? error.message : "Activation failed");
     },
   });
 

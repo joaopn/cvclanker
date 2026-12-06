@@ -34,7 +34,12 @@ interface UseResizablePanelResult {
   startDrag: (event: React.PointerEvent<HTMLElement>) => void;
 }
 
-function clamp(value: number, min: number, max: number, fallback: number): number {
+function clamp(
+  value: number,
+  min: number,
+  max: number,
+  fallback: number,
+): number {
   if (!Number.isFinite(value)) return fallback;
   return Math.min(max, Math.max(min, Math.round(value)));
 }
@@ -157,7 +162,9 @@ interface UseResizableListPanelResult extends UseResizablePanelResult {
 
 function readInitialVisible(): boolean {
   if (typeof window === "undefined") return true;
-  return window.localStorage.getItem(LIST_PANEL_STORAGE_VISIBLE_KEY) !== "false";
+  return (
+    window.localStorage.getItem(LIST_PANEL_STORAGE_VISIBLE_KEY) !== "false"
+  );
 }
 
 export function useResizableListPanel(): UseResizableListPanelResult {

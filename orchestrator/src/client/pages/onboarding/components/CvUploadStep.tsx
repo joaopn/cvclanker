@@ -7,10 +7,8 @@ import {
 import { useSettings } from "@client/hooks/useSettings";
 import { getCvFormatCopy } from "@client/lib/cv-format-copy";
 import { queryKeys } from "@client/lib/queryKeys";
-import type {
-  CvDocument,
-  CvUploadPipelineAttempt,
-} from "@shared/types";
+import { toast } from "@client/lib/toast";
+import type { CvDocument, CvUploadPipelineAttempt } from "@shared/types";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import {
   AlertCircle,
@@ -22,7 +20,6 @@ import {
 } from "lucide-react";
 import type React from "react";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { toast } from "@client/lib/toast";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
@@ -160,10 +157,12 @@ const CvUploadCard: React.FC<CvUploadCardProps> = ({ onUploaded, isBusy }) => {
   const acceptedExtensions = copy.acceptedExtensions;
   const [pending, setPending] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
-  const [errorDetails, setErrorDetails] =
-    useState<UploadFailureDetails | null>(null);
-  const [latestAttempts, setLatestAttempts] =
-    useState<CvUploadPipelineAttempt[] | null>(null);
+  const [errorDetails, setErrorDetails] = useState<UploadFailureDetails | null>(
+    null,
+  );
+  const [latestAttempts, setLatestAttempts] = useState<
+    CvUploadPipelineAttempt[] | null
+  >(null);
   const [extractionPrompt, setExtractionPrompt] = useState<string | null>(null);
   const [showPromptEditor, setShowPromptEditor] = useState(false);
   const inputRef = useRef<HTMLInputElement | null>(null);
@@ -201,7 +200,8 @@ const CvUploadCard: React.FC<CvUploadCardProps> = ({ onUploaded, isBusy }) => {
       onUploaded(result.cv);
     },
     onError: (err: unknown) => {
-      const message = err instanceof Error ? err.message : "Failed to upload CV";
+      const message =
+        err instanceof Error ? err.message : "Failed to upload CV";
       setErrorMessage(message);
       setErrorDetails(extractFailureDetails(err));
       toast.error(message);
@@ -345,7 +345,9 @@ const CvUploadCard: React.FC<CvUploadCardProps> = ({ onUploaded, isBusy }) => {
       {latestAttempts && latestAttempts.length > 1 ? (
         <Alert>
           <CheckCircle2 className="h-4 w-4" />
-          <AlertTitle>Accepted after {latestAttempts.length} attempts</AlertTitle>
+          <AlertTitle>
+            Accepted after {latestAttempts.length} attempts
+          </AlertTitle>
           <AlertDescription>
             <div className="mt-2">
               <AttemptLogViewer attempts={latestAttempts} />
@@ -395,7 +397,10 @@ const CvBriefEditor: React.FC<CvBriefEditorProps> = ({
     </Alert>
 
     <div className="space-y-2">
-      <Label htmlFor="onboarding-personal-brief" className="text-sm font-medium">
+      <Label
+        htmlFor="onboarding-personal-brief"
+        className="text-sm font-medium"
+      >
         Personal brief
       </Label>
       <p className="text-xs text-muted-foreground">

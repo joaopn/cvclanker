@@ -73,7 +73,8 @@ export const JobNotesSection: React.FC<JobNotesSectionProps> = ({
   };
 
   const isSaving = createNote.isPending || updateNote.isPending;
-  const canSave = draftTitle.trim().length > 0 && draftContent.trim().length > 0;
+  const canSave =
+    draftTitle.trim().length > 0 && draftContent.trim().length > 0;
 
   const handleCreate = async () => {
     if (!canSave) return;
@@ -218,7 +219,9 @@ export const JobNotesSection: React.FC<JobNotesSectionProps> = ({
         <div className="space-y-2">
           {notes.map((note) =>
             editingId === note.id ? (
-              <div key={note.id}>{renderEditor(() => handleUpdate(note.id))}</div>
+              <div key={note.id}>
+                {renderEditor(() => handleUpdate(note.id))}
+              </div>
             ) : (
               <div
                 key={note.id}

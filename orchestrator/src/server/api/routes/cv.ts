@@ -40,6 +40,11 @@ import {
   StoredHtmlCvError,
 } from "@server/services/cv/html/stored-html-cv";
 import { looksLikeZip } from "@server/services/cv/html/zip-reader";
+import {
+  GenerateBriefError,
+  generateBrief,
+} from "@server/services/cv/llm-generate-brief";
+import { getExtractionPromptDefault } from "@server/services/cv/llm-template-extract";
 import { RenderCvError, renderCv } from "@server/services/cv/render";
 import {
   extractMarkerIds,
@@ -51,11 +56,6 @@ import {
   RunTectonicError,
   runTectonic,
 } from "@server/services/cv/run-tectonic";
-import {
-  GenerateBriefError,
-  generateBrief,
-} from "@server/services/cv/llm-generate-brief";
-import { getExtractionPromptDefault } from "@server/services/cv/llm-template-extract";
 import { runUploadPipeline } from "@server/services/cv/upload-pipeline";
 import { getEffectiveSettings } from "@server/services/settings";
 import {
@@ -642,10 +642,7 @@ cvRouter.put("/:id/template", async (req: Request, res: Response) => {
       );
     }
 
-    const rendered = renderTemplate(
-      templatedTex,
-      existing.defaultFieldValues,
-    );
+    const rendered = renderTemplate(templatedTex, existing.defaultFieldValues);
     const baselineRendered = renderTemplate(
       existing.templatedTex,
       existing.defaultFieldValues,
@@ -901,31 +898,28 @@ cvRouter.post(
  * prompt) against the persisted flattened tex and overwrites only the
  * `personal_brief` column.
  */
-cvRouter.post(
-  "/:id/regenerate-brief",
-  async (req: Request, res: Response) => {
-    try {
-      const existing = await cvRepo.getCvDocumentById(req.params.id);
-      if (!existing) return fail(res, notFound("CV document not found."));
+cvRouter.post("/:id/regenerate-brief", async (req: Request, res: Response) => {
+  try {
+    const existing = await cvRepo.getCvDocumentById(req.params.id);
+    if (!existing) return fail(res, notFound("CV document not found."));
 
-      const brief = await generateBrief({
-        flattenedTex: existing.flattenedTex,
-      });
-      const updated = await cvRepo.updateCvDocument(req.params.id, {
-        personalBrief: brief,
-      });
-      if (!updated) return fail(res, notFound("CV document not found."));
+    const brief = await generateBrief({
+      flattenedTex: existing.flattenedTex,
+    });
+    const updated = await cvRepo.updateCvDocument(req.params.id, {
+      personalBrief: brief,
+    });
+    if (!updated) return fail(res, notFound("CV document not found."));
 
-      logger.info("CV personal brief regenerated", {
-        cvDocumentId: req.params.id,
-        briefLength: brief.length,
-      });
-      ok(res, updated);
-    } catch (error) {
-      handleCvError(res, error);
-    }
-  },
-);
+    logger.info("CV personal brief regenerated", {
+      cvDocumentId: req.params.id,
+      briefLength: brief.length,
+    });
+    ok(res, updated);
+  } catch (error) {
+    handleCvError(res, error);
+  }
+});
 
 cvRouter.delete("/:id", async (req: Request, res: Response) => {
   try {

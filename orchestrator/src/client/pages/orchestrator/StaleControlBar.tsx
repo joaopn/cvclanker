@@ -1,8 +1,8 @@
 import * as api from "@client/api";
+import { toast } from "@client/lib/toast";
 import type { JobStatus } from "@shared/types";
 import { Loader2 } from "lucide-react";
 import { type FormEvent, useState } from "react";
-import { toast } from "@client/lib/toast";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 

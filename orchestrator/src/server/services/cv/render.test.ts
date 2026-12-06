@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, expect, it } from "vitest";
-import { renderCv, RenderCvError } from "./render";
+import { RenderCvError, renderCv } from "./render";
 
 const SOURCE = `\\documentclass{article}
 \\name{Ada Lovelace}

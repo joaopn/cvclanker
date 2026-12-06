@@ -1,8 +1,7 @@
-import * as api from "@client/api";
 import type { PromptDescriptor, PromptDetail } from "@client/api";
+import * as api from "@client/api";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
-import type React from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { Accordion } from "@/components/ui/accordion";
 import { PromptsPanel } from "./PromptsPanel";
@@ -163,7 +162,9 @@ describe("PromptsPanel", () => {
     // …then the save resolves: the draft must keep the newer keystrokes
     // (only an unchanged draft syncs to the server response).
     resolveSave({ ...DETAIL_DEFAULTS, content: sent, edited: true });
-    await waitFor(() => expect(screen.getByText(/unsaved changes/i)).toBeInTheDocument());
+    await waitFor(() =>
+      expect(screen.getByText(/unsaved changes/i)).toBeInTheDocument(),
+    );
     expect((textarea as HTMLTextAreaElement).value).toBe(typedDuringFlight);
   });
 
@@ -180,9 +181,7 @@ describe("PromptsPanel", () => {
     expect(textarea.value).toContain("custom");
 
     fireEvent.click(screen.getByRole("button", { name: /reset to default/i }));
-    fireEvent.click(
-      await screen.findByRole("button", { name: /^reset$/i }),
-    );
+    fireEvent.click(await screen.findByRole("button", { name: /^reset$/i }));
 
     await waitFor(() =>
       expect(api.resetPrompt).toHaveBeenCalledWith("job-score"),

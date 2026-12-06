@@ -6,8 +6,8 @@
 
 import { PILL_CLASS } from "@client/components/ScoreIndicator";
 import {
-  SUITABILITY_CATEGORY_LABELS,
   type Job,
+  SUITABILITY_CATEGORY_LABELS,
   type SuitabilityCategory,
 } from "@shared/types.js";
 import type React from "react";

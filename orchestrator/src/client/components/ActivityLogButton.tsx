@@ -7,10 +7,6 @@ import {
 import { jobActionLabel } from "@client/lib/job-action-labels";
 import { showJobActionProgress } from "@client/lib/job-action-progress-visibility";
 import type { JobActionBatchSnapshot } from "@shared/types";
-import type {
-  ActivityLogEntry,
-  ActivityLogKind,
-} from "@/client/lib/activityLog";
 import {
   AlertTriangle,
   Bell,
@@ -22,6 +18,10 @@ import {
 } from "lucide-react";
 import type React from "react";
 import { useEffect, useState } from "react";
+import type {
+  ActivityLogEntry,
+  ActivityLogKind,
+} from "@/client/lib/activityLog";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";

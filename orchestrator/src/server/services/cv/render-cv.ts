@@ -27,9 +27,7 @@ export type RenderCvResult =
  * "User clicked Render" permits a recompile against current saved state
  * even when that state has zero or no-op overrides.
  */
-export async function renderCvPdf(
-  args: RenderCvArgs,
-): Promise<RenderCvResult> {
+export async function renderCvPdf(args: RenderCvArgs): Promise<RenderCvResult> {
   const job = await jobsRepo.getJobById(args.jobId);
   if (!job) {
     return { success: false, error: "Job not found." };
@@ -67,8 +65,7 @@ export async function renderCvPdf(
     };
   }
 
-  const pinUpdate =
-    job.cvDocumentId === docId ? {} : { cvDocumentId: docId };
+  const pinUpdate = job.cvDocumentId === docId ? {} : { cvDocumentId: docId };
 
   await jobsRepo.updateJob(job.id, {
     ...pinUpdate,

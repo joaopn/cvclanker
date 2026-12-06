@@ -102,7 +102,9 @@ export function buildPreviousAttemptBlock(
 ): string {
   if (!prev) return "";
   const sections: string[] = [];
-  sections.push("\n----- PREVIOUS ATTEMPT (failed; correct it, do not restart) -----");
+  sections.push(
+    "\n----- PREVIOUS ATTEMPT (failed; correct it, do not restart) -----",
+  );
   sections.push(
     `\nFailure kind: ${prev.failureKind === "compile" ? "templated tex did not compile" : "templated tex compiled but PDF content diverges from the original"}`,
   );
@@ -117,7 +119,9 @@ export function buildPreviousAttemptBlock(
     sections.push("```");
   }
   if (prev.failureKind === "content-diff" && prev.contentDiff) {
-    sections.push("\nContent diff vs original PDF (lines starting with `-` are missing from your templated render; lines starting with `+` are spurious):");
+    sections.push(
+      "\nContent diff vs original PDF (lines starting with `-` are missing from your templated render; lines starting with `+` are spurious):",
+    );
     sections.push("```");
     sections.push(truncate(prev.contentDiff, PREV_BLOCK_TRUNCATE_AUX));
     sections.push("```");

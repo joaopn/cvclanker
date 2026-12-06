@@ -1,7 +1,4 @@
-import {
-  isExtractorSourceId,
-  sourceExtractorLabel,
-} from "@shared/extractors";
+import { isExtractorSourceId, sourceExtractorLabel } from "@shared/extractors";
 import type { ProviderInstanceRow } from "@shared/types";
 
 interface ResolveArgs {

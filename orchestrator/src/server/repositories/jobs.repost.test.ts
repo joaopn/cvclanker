@@ -84,9 +84,7 @@ describe.sequential("jobs repository repost detection", () => {
         liveApplicants: null,
         liveStatusCheckedAt: "2026-04-02T00:00:00.000Z",
       })
-      .where(
-        (await import("drizzle-orm")).eq(schema.jobs.id, seeded.id),
-      );
+      .where((await import("drizzle-orm")).eq(schema.jobs.id, seeded.id));
 
     await jobsRepo.createJobs([
       {

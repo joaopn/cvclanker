@@ -1,5 +1,8 @@
 // @vitest-environment node
-import { createCoverLetterDocument, createJob } from "@shared/testing/factories";
+import {
+  createCoverLetterDocument,
+  createJob,
+} from "@shared/testing/factories";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({
@@ -79,13 +82,11 @@ describe("renderCoverLetterPdf", () => {
         { id: "recipient", role: "name", value: "Hiring Team" },
       ],
     });
-    mocks.getJobById
-      .mockResolvedValueOnce(job)
-      .mockResolvedValueOnce({
-        ...job,
-        coverLetterDocumentId: "cl-render",
-        coverLetterPdfPath: "cover_letter_job-render.pdf",
-      });
+    mocks.getJobById.mockResolvedValueOnce(job).mockResolvedValueOnce({
+      ...job,
+      coverLetterDocumentId: "cl-render",
+      coverLetterPdfPath: "cover_letter_job-render.pdf",
+    });
     mocks.listCoverLetterDocuments.mockResolvedValue([{ id: "cl-render" }]);
     mocks.getCoverLetterDocumentById.mockResolvedValue(doc);
     mocks.getCoverLetterDocumentArchive.mockResolvedValue(Buffer.from("PK"));

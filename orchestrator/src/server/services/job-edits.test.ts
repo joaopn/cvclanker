@@ -219,9 +219,7 @@ describe("acceptEditForJob: cv-edit", () => {
     const proposed: JobChatProposedCvEdit = {
       kind: "cv-edit",
       rationale: "Tweak",
-      edits: [
-        { fieldId: "basics.name", from: "Alice", to: "Alice (PhD)" },
-      ],
+      edits: [{ fieldId: "basics.name", from: "Alice", to: "Alice (PhD)" }],
     };
     mocks.jobChatRepo.getMessageById.mockResolvedValue(makeMessage(proposed));
     mocks.pdf.generatePdf.mockResolvedValue({
@@ -302,7 +300,9 @@ describe("acceptEditForJob: cover-letter-edit", () => {
     mocks.jobsRepo.updateJob.mockResolvedValue(baseJob);
     mocks.jobsRepo.getJobById.mockResolvedValue(baseJob);
     // Default: no active cover-letter template (legacy draft path).
-    mocks.coverLetterActive.getActiveCoverLetterDocument.mockResolvedValue(null);
+    mocks.coverLetterActive.getActiveCoverLetterDocument.mockResolvedValue(
+      null,
+    );
   });
 
   it("writes to coverLetterDraft when no template exists, and marks accepted", async () => {

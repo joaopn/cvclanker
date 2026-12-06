@@ -75,10 +75,7 @@ function persist(): void {
   if (typeof window === "undefined") return;
   try {
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state.entries));
-    window.localStorage.setItem(
-      READ_AT_STORAGE_KEY,
-      String(state.lastReadAt),
-    );
+    window.localStorage.setItem(READ_AT_STORAGE_KEY, String(state.lastReadAt));
   } catch {
     // Quota exceeded or storage disabled — best-effort.
   }

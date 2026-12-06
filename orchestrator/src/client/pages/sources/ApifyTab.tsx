@@ -43,8 +43,8 @@ export function ApifyTab({ settings }: ApifyTabProps) {
         <>
           {apifyProvider.instances.length === 0 ? (
             <p className="text-sm text-muted-foreground">
-              No Apify actors configured yet. Add one to start pulling jobs
-              from the Apify marketplace.
+              No Apify actors configured yet. Add one to start pulling jobs from
+              the Apify marketplace.
             </p>
           ) : (
             apifyProvider.instances.map((instance) => {

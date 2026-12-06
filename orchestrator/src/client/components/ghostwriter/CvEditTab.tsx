@@ -1,4 +1,5 @@
 import * as api from "@client/api";
+import { toast } from "@client/lib/toast";
 import type { CvDocument, Job } from "@shared/types";
 import { useMutation } from "@tanstack/react-query";
 import {
@@ -10,8 +11,7 @@ import {
   Sparkles,
 } from "lucide-react";
 import type React from "react";
-import { useEffect, useMemo, useRef, useState } from "react";
-import { toast } from "@client/lib/toast";
+import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import { cn } from "@/lib/utils";
@@ -64,9 +64,9 @@ export const CvEditTab: React.FC<Props> = ({
 }) => {
   const defaults = cv.defaultFieldValues ?? {};
 
-  const [overrides, setOverrides] = useState<Record<string, string>>(
-    () => ({ ...(job.tailoredFields ?? {}) }),
-  );
+  const [overrides, setOverrides] = useState<Record<string, string>>(() => ({
+    ...(job.tailoredFields ?? {}),
+  }));
   const [locks, setLocks] = useState<Set<string>>(
     () => new Set(job.cvFieldLocks ?? []),
   );
