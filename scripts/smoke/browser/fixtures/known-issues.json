@@ -1,0 +1,9 @@
+{
+  "/settings": [
+    {
+      "bug": "B129",
+      "status": 400,
+      "path": "/api/settings/llm-models"
+    }
+  ]
+}
