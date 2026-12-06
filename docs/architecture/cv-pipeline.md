@@ -44,7 +44,7 @@ flowchart TD
 
 The extract-to-compare loop runs up to 3 times. A failed attempt sends its own template plus the tectonic error or the text diff back to the model, asking it to correct rather than restart; an attempt where the model's output itself was unusable starts fresh. On rejection the page shows **Upload failed** with the stage and, for the loop, every attempt's template, error and diff. On success it says how many attempts it took.
 
-Every compile is bounded by **LaTeX compile timeout (ms)** (default 10 minutes, Settings → Pipeline). The first compile on a fresh container downloads the LaTeX packages the CV needs, so it is much slower than later ones.
+Every compile is bounded by **LaTeX compile timeout (ms)** (default 10 minutes, Settings → Pipeline). Tectonic reads one fixed TeX Live bundle, and the image carries the files a plain article or letter needs from it; any other package a CV uses is downloaded from that bundle on its first compile in a container, so that compile is much slower than later ones.
 
 ### Word CVs
 

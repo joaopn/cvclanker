@@ -478,8 +478,8 @@ settingsRouter.post(
 
 /**
  * POST /api/settings/codex-install — synchronous npm install of the Codex CLI
- * into the data volume. The version comes from CODEX_CLI_VERSION (or latest),
- * never from the request. Overlapping requests join the in-flight install.
+ * into the data volume. The version comes from CODEX_CLI_VERSION (or the
+ * pinned default), never from the request. Overlapping requests join the in-flight install.
  */
 settingsRouter.post(
   "/codex-install",

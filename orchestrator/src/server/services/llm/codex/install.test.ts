@@ -156,7 +156,7 @@ describe("getCodexInstallStatus", () => {
     expect(getCodexInstallStatus()).toEqual({
       installed: false,
       installedVersion: "1.2.3",
-      pinnedVersion: null,
+      pinnedVersion: "0.174.0",
     });
   });
 
@@ -178,7 +178,12 @@ describe("getCodexInstallStatus", () => {
 });
 
 describe("resolveRequestedCodexVersion", () => {
-  it("defaults to latest when CODEX_CLI_VERSION is unset", () => {
+  it("defaults to 0.174.0 when CODEX_CLI_VERSION is unset", () => {
+    expect(resolveRequestedCodexVersion()).toBe("0.174.0");
+  });
+
+  it("honors an explicit latest", () => {
+    process.env.CODEX_CLI_VERSION = "latest";
     expect(resolveRequestedCodexVersion()).toBe("latest");
   });
 
@@ -207,7 +212,7 @@ describe("installCodexCli", () => {
     expect(status).toEqual({
       installed: true,
       installedVersion: "9.9.9",
-      pinnedVersion: null,
+      pinnedVersion: "0.174.0",
     });
     expect(spawnFn).toHaveBeenCalledWith(
       "npm",
@@ -217,7 +222,7 @@ describe("installCodexCli", () => {
         join(dataDir, "codex"),
         "--no-fund",
         "--no-audit",
-        "@openai/codex@latest",
+        "@openai/codex@0.174.0",
       ],
       expect.objectContaining({ stdio: ["ignore", "pipe", "pipe"] }),
     );

@@ -15,7 +15,7 @@ Upload a single `.tex`, or a `.zip` containing your main file plus anything it p
 
 On upload, CV Clanker compiles your source with [Tectonic](https://tectonic-typesetting.github.io/), has the LLM turn it into a template with editable fields (summary, bullets, skills, dates, and so on), drafts a personal brief, and checks that the template reproduces your CV's text exactly. This can take a few attempts. If it still doesn't match, the upload is rejected and the page shows **Upload failed** with what each attempt produced; there is no partial acceptance. The steps are in [The LaTeX upload gate](../architecture/cv-pipeline.md#the-latex-upload-gate).
 
-If an upload is rejected, it is usually an unusual macro or a package Tectonic can't resolve. Compile the `.tex` with Tectonic locally first (if Tectonic can't build it, CV Clanker can't either), prefer standard packages, and make sure every `\input{}` file is in the `.zip`. The first compile on a fresh install downloads the LaTeX packages your CV uses, so it is much slower than later ones.
+If an upload is rejected, it is usually an unusual macro or a package Tectonic can't resolve. Compile the `.tex` with Tectonic locally first (if Tectonic can't build it, CV Clanker can't either), prefer standard packages, and make sure every `\input{}` file is in the `.zip`. The image carries only the TeX files a plain article or letter needs; any other package your CV uses is downloaded, from a fixed TeX Live bundle, on its first compile (and again after the container is recreated), so that compile is much slower than later ones.
 
 ## Word (`.docx`) CVs
 

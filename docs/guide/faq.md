@@ -39,7 +39,7 @@ Just Docker — the image bundles LaTeX, LibreOffice, and browsers. The first st
 
 ### Does it work offline?
 
-Almost entirely. With a local LLM, only scraping job boards (and importing jobs by URL) needs the internet. The first LaTeX compile on a fresh install also downloads the LaTeX packages your CV uses.
+Almost entirely. With a local LLM, only scraping job boards, importing jobs by URL, and a CV's first LaTeX compile need the internet. The image carries the TeX files a plain article or letter needs; a CV that uses other LaTeX packages (most do) downloads them from a fixed TeX Live bundle on its first compile, and again after the container is recreated.
 
 ### Can I run more than one job search?
 

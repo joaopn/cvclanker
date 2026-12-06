@@ -87,9 +87,10 @@ RUN --mount=type=bind,source=scripts/unoserver/requirements.lock,target=/tmp/uno
     pip3 install --break-system-packages --require-hashes -r /tmp/unoserver.lock
 
 # The Codex CLI is deliberately NOT baked into the image: it is installed at
-# runtime into the data volume (Settings/wizard → Install Codex), so it
-# updates independently of the image. CODEX_CLI_VERSION pins the installed
-# version; CODEX_APP_SERVER_BIN points at a mounted binary for air-gapped use.
+# runtime into the data volume (Settings/wizard → Install Codex), at the
+# version pinned in codex/install.ts unless CODEX_CLI_VERSION names another
+# (or latest); CODEX_APP_SERVER_BIN points at a mounted binary for air-gapped
+# use.
 
 # Install Claude Code CLI for the headless `claude -p` provider. Unlike Codex
 # it needs no persisted auth home: the provider authenticates purely through
@@ -162,6 +163,18 @@ RUN set -eux; \
         > /root/.cache/camoufox/version.json; \
     chmod -R 755 /root/.cache/camoufox; \
     rm -f /tmp/camoufox.zip
+
+# The GeoIP database Hiring Cafe's `geoip: true` reads, one fixed release of
+# P3TERX/GeoLite.mmdb checked against its SHA-256, at the path camoufox-js
+# reads (GeoLite2-City.mmdb in its cache folder). camoufox-js downloads the
+# newest release only when that file is missing and never refreshes it.
+ENV GEOIP_RELEASE=2026.12.04
+RUN set -eux; \
+    curl --proto '=https' --tlsv1.2 -fsSL \
+        "https://github.com/P3TERX/GeoLite.mmdb/releases/download/${GEOIP_RELEASE}/GeoLite2-City.mmdb" \
+        -o /root/.cache/camoufox/GeoLite2-City.mmdb; \
+    echo "273fb3dc005316d03d7a2c6c9759bce437d4648975023aaedf21f11eb25b8755  /root/.cache/camoufox/GeoLite2-City.mmdb" \
+        | sha256sum -c -
 
 FROM build-base AS node-deps
 
@@ -247,6 +260,29 @@ RUN set -eux; \
     install -m 0755 "/tmp/tectonic" /usr/local/bin/tectonic; \
     rm -f /tmp/tectonic.tar.gz /tmp/tectonic
 
+# Tectonic's TeX files for a plain article, letter and geometry, baked in so
+# those compile offline and a recreated container never downloads them again. Tectonic 0.15.0's default bundle URL
+# (relay.fullyjustified.net/default_bundle_v33.tar) redirects to whatever the
+# relay names; the config points every tectonic run at the fixed bundle it
+# redirects to today, and the build fails if that bundle's digest changes.
+# Compiling the warm-up documents fills the cache (~/.cache/Tectonic) with
+# what they need; a CV needing a file outside it fetches that file from the
+# same bundle when online.
+ENV TECTONIC_BUNDLE_URL=https://data1b.fullyjustified.net/tlextras-2022.0r0.tar
+ENV TECTONIC_BUNDLE_DIGEST=6ffe055852f8faf66c0acbe1a7fb27f87b869a90bad1204f3bf4d9683f597c7c
+RUN --mount=type=bind,source=scripts/tectonic,target=/tmp/warmup-docs \
+    --mount=type=bind,source=scripts/smoke/fixtures/cv.tex,target=/tmp/warmup-cv.tex \
+    set -eux; \
+    mkdir -p /root/.config/Tectonic /tmp/warmup; \
+    printf '[[default_bundles]]\nurl = "%s"\n' "${TECTONIC_BUNDLE_URL}" \
+        > /root/.config/Tectonic/config.toml; \
+    cp /tmp/warmup-docs/*.tex /tmp/warmup-cv.tex /tmp/warmup/; \
+    for tex in /tmp/warmup/*.tex; do tectonic --chatter minimal "$tex"; done; \
+    u=$(printf '%s' "${TECTONIC_BUNDLE_URL}" | sed 's/:/,58,/g; s#/#,47,#g'); \
+    test "$(ls /root/.cache/Tectonic/urls)" = "$u"; \
+    test "$(cat "/root/.cache/Tectonic/urls/$u")" = "${TECTONIC_BUNDLE_DIGEST}"; \
+    rm -rf /tmp/warmup
+
 # ============================================================================
 # PRODUCTION STAGE
 # ============================================================================
@@ -254,6 +290,8 @@ FROM runtime-node-deps AS production
 
 # Copy production-only runtime assets from sibling stages.
 COPY --from=tectonic /usr/local/bin/tectonic /usr/local/bin/tectonic
+COPY --from=tectonic /root/.config/Tectonic /root/.config/Tectonic
+COPY --from=tectonic /root/.cache/Tectonic /root/.cache/Tectonic
 COPY --from=python-deps /usr/local/lib/python3.11/dist-packages /usr/local/lib/python3.11/dist-packages
 # Node Playwright's one browser, Chromium headless shell (HTML-CV rendering).
 # Hiring Cafe and manual job import drive Camoufox, from its own cache below.

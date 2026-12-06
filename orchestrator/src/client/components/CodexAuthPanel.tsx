@@ -200,7 +200,7 @@ export const CodexAuthPanel: React.FC<CodexAuthPanelProps> = ({
   const installedVersion = codexAuthStatus?.installedVersion ?? null;
   const pinnedVersion = codexAuthStatus?.pinnedVersion ?? null;
 
-  // An unset pin tracking a concrete installed version is the designed steady
+  // Tracking latest with a concrete installed version is a designed steady
   // state — never render that pair as "out of date".
   const versionRow = installedVersion ? (
     <div className="flex items-center justify-between gap-2 rounded-md border border-border/70 bg-background/60 px-3 py-2">
@@ -274,10 +274,11 @@ export const CodexAuthPanel: React.FC<CodexAuthPanelProps> = ({
         </div>
 
         <div className="rounded-md border border-dashed border-border/70 bg-background/60 px-3 py-2 text-xs text-muted-foreground">
-          Codex is installed into your data volume and updates independently of
-          the app image. Leave{" "}
-          <span className="font-mono">CODEX_CLI_VERSION</span> unset for the
-          latest release, or set it to pin a version.
+          Codex is installed into your data volume, at the version this app was
+          released with. Set{" "}
+          <span className="font-mono">CODEX_CLI_VERSION</span> to another
+          version, or to <span className="font-mono">latest</span> for the
+          newest release.
         </div>
 
         <Button

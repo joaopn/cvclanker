@@ -124,7 +124,7 @@ The data directory is `/app/data` inside the container: `./data` on the dev path
 | Python 3 + python-jobspy | The LinkedIn and Indeed extractor. |
 | Camoufox | Hiring Cafe scraping and the browser tier of reading a job off its URL: a Firefox build that gets past bot checks, driven through Playwright. |
 | Claude Code CLI | The `claude -p` LLM provider, pinned to the version the provider was verified against. |
-| Codex CLI | Not baked in: installed into the data directory from Settings or the wizard, so it updates without a new image. |
+| Codex CLI | Not baked in: installed into the data directory from Settings or the wizard, at a pinned version (0.174.0) unless `CODEX_CLI_VERSION` names another version or `latest`. |
 
 ## Design decisions
 
@@ -174,7 +174,7 @@ Users run the published image `ghcr.io/joaopn/cvclanker:latest` with a single `d
 
 ### Codex installs at runtime, Claude Code is baked
 
-Codex is installed into the data directory from Settings, so it can update independently of the image. Claude Code is baked in at a pinned version, because the provider passes it a specific set of flags and the Settings panel shows which version those were verified against.
+Codex is installed into the data directory from Settings, so its sign-in and install survive an image update. Install puts a pinned version in place (0.174.0), so every install gets the same CLI until a commit moves the pin; `CODEX_CLI_VERSION` overrides it with another version, or with `latest` for the newest release. Claude Code is baked in at a pinned version, because the provider passes it a specific set of flags and the Settings panel shows which version those were verified against.
 
 ### Two browsers, each for what it can do
 

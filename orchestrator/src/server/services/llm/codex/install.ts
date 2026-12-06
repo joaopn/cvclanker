@@ -7,6 +7,10 @@ import { truncate } from "../utils/string";
 
 const CLI_PACKAGE = "@openai/codex";
 
+// The version Install puts in place when CODEX_CLI_VERSION is unset. The
+// operator can name another version, or `latest` for the newest release.
+const DEFAULT_CODEX_CLI_VERSION = "0.174.0";
+
 // Everything Codex-related that npm writes lives under <data>/codex so the
 // install rides the same volume as the rest of the app state and survives an
 // image recreate.
@@ -98,22 +102,23 @@ function readInstalledVersion(): string | null {
 }
 
 export function getCodexInstallStatus(): CodexInstallStatus {
-  // An explicit CODEX_CLI_VERSION=latest means the same as unset — "tracking
-  // latest" — so normalize it to null rather than surfacing a pin the UI
-  // would render as a version.
-  const pin = process.env.CODEX_CLI_VERSION?.trim();
+  // CODEX_CLI_VERSION=latest is "tracking latest", so normalize it to null
+  // rather than surfacing a pin the UI would render as a version.
+  const pin =
+    process.env.CODEX_CLI_VERSION?.trim() || DEFAULT_CODEX_CLI_VERSION;
   return {
     installed: resolvedCodexInstallPath() !== null,
     installedVersion: readInstalledVersion(),
-    pinnedVersion: pin && pin !== "latest" ? pin : null,
+    pinnedVersion: pin !== "latest" ? pin : null,
   };
 }
 
 export function resolveRequestedCodexVersion(): string {
-  const requested = process.env.CODEX_CLI_VERSION?.trim() || "latest";
+  const requested =
+    process.env.CODEX_CLI_VERSION?.trim() || DEFAULT_CODEX_CLI_VERSION;
   if (!VERSION_PATTERN.test(requested)) {
     throw new InvalidCodexCliVersionError(
-      `Invalid CODEX_CLI_VERSION "${truncate(requested, 50)}" — leave it unset for latest, or set an exact version like 0.120.0.`,
+      `Invalid CODEX_CLI_VERSION "${truncate(requested, 50)}" — leave it unset for ${DEFAULT_CODEX_CLI_VERSION}, or set latest or an exact version like 0.120.0.`,
     );
   }
   return requested;
@@ -275,7 +280,7 @@ async function runInstall(
 
 /**
  * User-triggered install/update of the Codex CLI into the data volume,
- * fetching CODEX_CLI_VERSION (operator pin) or latest. Single-flight: an
+ * fetching CODEX_CLI_VERSION (operator pin) or the pinned default. Single-flight: an
  * overlapping request JOINS the in-flight install rather than racing a second
  * `npm install --prefix` into the same dir, which corrupts node_modules —
  * the same reason login.ts guards its device-auth session. Install-during-use

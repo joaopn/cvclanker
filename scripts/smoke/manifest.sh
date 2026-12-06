@@ -11,6 +11,16 @@ kv debian cat /etc/debian_version
 kv camoufox cat /root/.cache/camoufox/version.json
 kv ublock node -p 'require("/root/.cache/camoufox/addons/UBO/manifest.json").version || process.exit(1)'
 kv tectonic tectonic --version
+v=$(sed -n 's/^url = "\(.*\)"$/\1/p' /root/.config/Tectonic/config.toml)
+test -n "$v"
+test -n "$(ls /root/.cache/Tectonic/urls)"
+d=$(cd /root/.cache/Tectonic/urls && for e in *; do c=$(cat "$e"); printf '%s=%s ' "$e" "$c"; done)
+test -d /root/.cache/Tectonic/files
+f=$(cd /root/.cache/Tectonic && find files -type f | LC_ALL=C sort | sha256sum)
+printf 'tectonic-bundle %s %s files:%s\n' "$v" "$d" "${f%% *}"
+v=$(sha256sum /root/.cache/camoufox/GeoLite2-City.mmdb)
+b=$(node -e 'require("maxmind").open("/root/.cache/camoufox/GeoLite2-City.mmdb").then((r) => console.log(r.metadata.buildEpoch.toISOString()))')
+printf 'geoip %s build:%s\n' "${v%% *}" "$b"
 kv claude claude --version
 v=$(cd /ms-playwright && ls -d chromium*)
 printf '%s\n' "$v" | sed 's/^/ms-playwright /'

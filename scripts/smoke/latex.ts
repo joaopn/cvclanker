@@ -16,7 +16,7 @@ try {
   console.log(String(error), stderr);
   if (/download|fetch|network|resolve|connect|https?:/i.test(stderr)) {
     console.log(
-      "tectonic downloads its TeX bundle on first use: this check needs network access",
+      "tectonic tried to download TeX files: the image's bundle cache lacks a file this CV needs",
     );
   }
 }

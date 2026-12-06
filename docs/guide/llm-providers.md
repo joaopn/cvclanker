@@ -17,7 +17,7 @@ Each step that uses a model — reading your CV, scoring, tailoring, cover lette
 | **OpenAI-compatible** | Any endpoint that speaks the OpenAI API; you give the base URL. |
 | **LM Studio** | A model running locally (default address `localhost:1234`). |
 | **Ollama** | A model running locally with [Ollama](https://ollama.com) (default address `localhost:11434`). |
-| **Codex** | A local Codex app-server. Not bundled — install it in-app (**Install Codex** in Settings or the wizard); it is stored with your data and updates independently of the app image, and its sign-in session persists there too. |
+| **Codex** | A local Codex app-server. Not bundled — install it in-app (**Install Codex** in Settings or the wizard); it is stored with your data at the version the app pins (set `CODEX_CLI_VERSION` to another version, or to `latest`), and its sign-in session persists there too. |
 | **Claude Code** | Headless `claude -p` runs using a Claude subscription. Mint a token with `claude setup-token` and paste it into Settings (or set `CLAUDE_CODE_OAUTH_TOKEN`). |
 
 **Claude Code** is the dedicated Claude path — it bills your Claude subscription, not an API key. Claude via API key works through OpenRouter (or an Anthropic-compatible gateway via the OpenAI-compatible provider). Each query is a plain model call with the CLI's tools switched off ([how](../architecture/llm-and-scoring.md#claude-code-runs-as-a-locked-down-plain-model-call)). Settings can update the CLI inside the running container; that lasts until the next image update.
