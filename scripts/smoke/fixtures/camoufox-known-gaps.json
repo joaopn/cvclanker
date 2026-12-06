@@ -1,0 +1,203 @@
+{
+  "windows": {
+    "screen.availHeight": {
+      "bug": "B128",
+      "kind": "DIFFERS"
+    },
+    "window.outerWidth": {
+      "bug": "B128",
+      "kind": "DIFFERS"
+    },
+    "window.outerHeight": {
+      "bug": "B128",
+      "kind": "DIFFERS"
+    },
+    "navigator.doNotTrack": {
+      "bug": "B128",
+      "kind": "DIFFERS"
+    },
+    "window.history.length": {
+      "bug": "B128",
+      "kind": "DIFFERS"
+    },
+    "fonts": {
+      "bug": "B128",
+      "kind": "DIFFERS",
+      "seen": 1
+    },
+    "webGl:renderer": {
+      "bug": "B128",
+      "kind": "UNCHECKABLE"
+    },
+    "webGl:vendor": {
+      "bug": "B128",
+      "kind": "UNCHECKABLE"
+    },
+    "webGl:contextAttributes": {
+      "bug": "B128",
+      "kind": "UNCHECKABLE"
+    },
+    "webGl:supportedExtensions": {
+      "bug": "B128",
+      "kind": "UNCHECKABLE"
+    },
+    "webGl:parameters": {
+      "bug": "B128",
+      "kind": "UNCHECKABLE"
+    },
+    "webGl:shaderPrecisionFormats": {
+      "bug": "B128",
+      "kind": "UNCHECKABLE"
+    },
+    "webGl2:contextAttributes": {
+      "bug": "B128",
+      "kind": "UNCHECKABLE"
+    },
+    "webGl2:supportedExtensions": {
+      "bug": "B128",
+      "kind": "UNCHECKABLE"
+    },
+    "webGl2:parameters": {
+      "bug": "B128",
+      "kind": "UNCHECKABLE"
+    },
+    "webGl2:shaderPrecisionFormats": {
+      "bug": "B128",
+      "kind": "UNCHECKABLE"
+    }
+  },
+  "macos": {
+    "screen.availTop": {
+      "bug": "B128",
+      "kind": "DIFFERS"
+    },
+    "screen.availHeight": {
+      "bug": "B128",
+      "kind": "DIFFERS"
+    },
+    "window.outerWidth": {
+      "bug": "B128",
+      "kind": "DIFFERS"
+    },
+    "window.outerHeight": {
+      "bug": "B128",
+      "kind": "DIFFERS"
+    },
+    "navigator.doNotTrack": {
+      "bug": "B128",
+      "kind": "DIFFERS"
+    },
+    "fonts": {
+      "bug": "B128",
+      "kind": "DIFFERS",
+      "seen": 0
+    },
+    "webGl:renderer": {
+      "bug": "B128",
+      "kind": "UNCHECKABLE"
+    },
+    "webGl:vendor": {
+      "bug": "B128",
+      "kind": "UNCHECKABLE"
+    },
+    "webGl:contextAttributes": {
+      "bug": "B128",
+      "kind": "UNCHECKABLE"
+    },
+    "webGl:supportedExtensions": {
+      "bug": "B128",
+      "kind": "UNCHECKABLE"
+    },
+    "webGl:parameters": {
+      "bug": "B128",
+      "kind": "UNCHECKABLE"
+    },
+    "webGl:shaderPrecisionFormats": {
+      "bug": "B128",
+      "kind": "UNCHECKABLE"
+    },
+    "webGl2:contextAttributes": {
+      "bug": "B128",
+      "kind": "UNCHECKABLE"
+    },
+    "webGl2:supportedExtensions": {
+      "bug": "B128",
+      "kind": "UNCHECKABLE"
+    },
+    "webGl2:parameters": {
+      "bug": "B128",
+      "kind": "UNCHECKABLE"
+    },
+    "webGl2:shaderPrecisionFormats": {
+      "bug": "B128",
+      "kind": "UNCHECKABLE"
+    }
+  },
+  "linux": {
+    "screen.availTop": {
+      "bug": "B128",
+      "kind": "DIFFERS"
+    },
+    "screen.availHeight": {
+      "bug": "B128",
+      "kind": "DIFFERS"
+    },
+    "window.outerWidth": {
+      "bug": "B128",
+      "kind": "DIFFERS"
+    },
+    "window.outerHeight": {
+      "bug": "B128",
+      "kind": "DIFFERS"
+    },
+    "navigator.doNotTrack": {
+      "bug": "B128",
+      "kind": "DIFFERS"
+    },
+    "fonts": {
+      "bug": "B128",
+      "kind": "DIFFERS",
+      "seen": 1
+    },
+    "webGl:renderer": {
+      "bug": "B128",
+      "kind": "UNCHECKABLE"
+    },
+    "webGl:vendor": {
+      "bug": "B128",
+      "kind": "UNCHECKABLE"
+    },
+    "webGl:contextAttributes": {
+      "bug": "B128",
+      "kind": "UNCHECKABLE"
+    },
+    "webGl:supportedExtensions": {
+      "bug": "B128",
+      "kind": "UNCHECKABLE"
+    },
+    "webGl:parameters": {
+      "bug": "B128",
+      "kind": "UNCHECKABLE"
+    },
+    "webGl:shaderPrecisionFormats": {
+      "bug": "B128",
+      "kind": "UNCHECKABLE"
+    },
+    "webGl2:contextAttributes": {
+      "bug": "B128",
+      "kind": "UNCHECKABLE"
+    },
+    "webGl2:supportedExtensions": {
+      "bug": "B128",
+      "kind": "UNCHECKABLE"
+    },
+    "webGl2:parameters": {
+      "bug": "B128",
+      "kind": "UNCHECKABLE"
+    },
+    "webGl2:shaderPrecisionFormats": {
+      "bug": "B128",
+      "kind": "UNCHECKABLE"
+    }
+  }
+}

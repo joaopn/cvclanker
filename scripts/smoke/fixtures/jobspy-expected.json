@@ -1,0 +1,88 @@
+{
+  "jobs": [
+    {
+      "source": "linkedin",
+      "sourceJobId": "li-2000000101",
+      "jobUrlDirect": "https://careers.example.com/acme/101",
+      "datePosted": "1795996800000",
+      "title": "Senior Widget Engineer",
+      "employer": "Acme",
+      "employerUrl": "https://www.linkedin.com/company/acme",
+      "jobUrl": "https://www.linkedin.com/jobs/view/2000000101",
+      "applicationLink": "https://careers.example.com/acme/101",
+      "location": "Vienna, Vienna, Austria",
+      "locationEvidence": {
+        "location": "Vienna, Vienna, Austria",
+        "source": "jobspy"
+      },
+      "jobDescription": "Build **widgets** at Acme.",
+      "salary": "EUR 60000-80000 / yearly",
+      "jobType": "fulltime",
+      "salarySource": "direct_data",
+      "salaryInterval": "yearly",
+      "salaryMinAmount": 60000,
+      "salaryMaxAmount": 80000,
+      "salaryCurrency": "EUR",
+      "isRemote": false,
+      "jobLevel": "mid-senior level",
+      "jobFunction": "Engineering",
+      "emails": "[\"jobs@example.com\"]",
+      "companyIndustry": "Manufacturing",
+      "companyLogo": "https://example.com/acme.png",
+      "companyUrlDirect": "https://acme.example.com",
+      "companyNumEmployees": "51-200"
+    },
+    {
+      "source": "linkedin",
+      "sourceJobId": "li-2000000102",
+      "title": "Widget Intern",
+      "employer": "Example Corp",
+      "jobUrl": "https://www.linkedin.com/jobs/view/2000000102",
+      "applicationLink": "https://www.linkedin.com/jobs/view/2000000102",
+      "location": "Remote",
+      "locationEvidence": {
+        "location": "Remote",
+        "source": "jobspy"
+      },
+      "isRemote": true
+    },
+    {
+      "source": "indeed",
+      "sourceJobId": "in-3000000201",
+      "jobUrlDirect": "https://jobs.example.com/201",
+      "datePosted": "1796083200000",
+      "title": "Widget QA Engineer",
+      "employer": "Acme",
+      "employerUrl": "https://www.indeed.com/cmp/Acme",
+      "jobUrl": "https://www.indeed.com/viewjob?jk=3000000201",
+      "applicationLink": "https://jobs.example.com/201",
+      "location": "Graz, ST, AT",
+      "locationEvidence": {
+        "location": "Graz, ST, AT",
+        "source": "jobspy"
+      },
+      "jobDescription": "Test widgets.",
+      "salary": "USD 30-46 / hourly",
+      "jobType": "fulltime, contract",
+      "salarySource": "description",
+      "salaryInterval": "hourly",
+      "salaryMinAmount": 30,
+      "salaryMaxAmount": 45.5,
+      "salaryCurrency": "USD",
+      "isRemote": false,
+      "listingType": "sponsored",
+      "companyIndustry": "Manufacturing",
+      "companyUrlDirect": "https://acme.example.com",
+      "companyAddresses": "1 Example Street, Graz",
+      "companyNumEmployees": "201 to 500",
+      "companyRevenue": "$5M to $25M (USD)",
+      "companyDescription": "Acme makes widgets.",
+      "skills": "[\"Python\",\"Testing\"]",
+      "companyRating": 4.1,
+      "companyReviewsCount": 12,
+      "vacancyCount": 2,
+      "workFromHomeType": "Hybrid work"
+    }
+  ],
+  "dropped": 0
+}

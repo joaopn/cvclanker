@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">
+<w:body>
+<w:p><w:r><w:rPr><w:b/><w:sz w:val="36"/></w:rPr><w:t>Jane Q. Doe</w:t></w:r></w:p>
+<w:p><w:r><w:t>jane.doe@example.com · https://example.com/jane</w:t></w:r></w:p>
+<w:p><w:r><w:rPr><w:b/><w:sz w:val="26"/></w:rPr><w:t>Experience</w:t></w:r></w:p>
+<w:p><w:r><w:rPr><w:b/></w:rPr><w:t>Senior Widget Engineer</w:t></w:r><w:r><w:t xml:space="preserve">, Acme, 2021–present</w:t></w:r></w:p>
+<w:p><w:r><w:t>Designed the widget pipeline that ships two million widgets a year.</w:t></w:r></w:p>
+<w:p><w:r><w:t>Cut widget assembly time by a third with a new scheduling service.</w:t></w:r></w:p>
+<w:p><w:r><w:rPr><w:b/></w:rPr><w:t>Widget Engineer</w:t></w:r><w:r><w:t xml:space="preserve">, Example Corp, 2017–2021</w:t></w:r></w:p>
+<w:p><w:r><w:t>Maintained the widget catalogue and its search.</w:t></w:r></w:p>
+<w:p><w:r><w:rPr><w:b/><w:sz w:val="26"/></w:rPr><w:t>Education</w:t></w:r></w:p>
+<w:p><w:r><w:rPr><w:b/></w:rPr><w:t>BSc Computer Science</w:t></w:r><w:r><w:t xml:space="preserve">, Example University, 2017</w:t></w:r></w:p>
+<w:p><w:r><w:rPr><w:b/><w:sz w:val="26"/></w:rPr><w:t>Skills</w:t></w:r></w:p>
+<w:p><w:r><w:t>TypeScript, Python, SQL, widget design.</w:t></w:r></w:p>
+<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1134" w:right="1134" w:bottom="1134" w:left="1134" w:header="0" w:footer="0" w:gutter="0"/></w:sectPr>
+</w:body>
+</w:document>
