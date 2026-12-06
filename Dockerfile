@@ -3,7 +3,7 @@
 # ============================================================================
 # SHARED BASE IMAGES
 # ============================================================================
-FROM node:22.23.5-bookworm-slim@sha256:be979e5523c76fa4d5ca4ebd3099078f220aa47ec39c48ad5b5df9314debd6eb AS runtime-base
+FROM node:22.23.5-bookworm-slim@sha256:be979e5523c76fa4d5ca4ebd3099078f220aa47ec39c48ad5b5df9314debd6eb AS os-base
 
 ENV DEBIAN_FRONTEND=noninteractive
 ENV NODE_ENV=production
@@ -13,12 +13,11 @@ ENV DATA_DIR=/app/data
 ENV CODEX_HOME=/app/data/codex-home
 ENV PLAYWRIGHT_BROWSERS_PATH=/ms-playwright
 ENV PATH=/root/.local/bin:${PATH}
-ARG CLAUDE_CODE_CLI_VERSION=2.1.220
 
 # Every apt source reads one dated snapshot of the Debian archive, so a rebuild
 # installs the same package versions. Moving this date is how Debian updates
 # (security fixes included) reach the image. Snapshot Release files expire,
-# hence Check-Valid-Until. Stages built on runtime-base inherit the sources.
+# hence Check-Valid-Until. Every stage builds on os-base and inherits the sources.
 ARG DEBIAN_SNAPSHOT=20261206T030000Z
 RUN printf '%s\n' \
     'Types: deb' \
@@ -49,6 +48,8 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     poppler-utils \
     curl && \
     rm -rf /var/lib/apt/lists/* /var/cache/apt/archives/*
+
+FROM os-base AS runtime-base
 
 # LibreOffice Writer (headless, no Java — W1-verified sufficient for
 # docx→pdf) + metric-compatible fonts (Carlito→Calibri, Caladea→Cambria,
@@ -103,6 +104,7 @@ RUN --mount=type=bind,source=scripts/unoserver/requirements.lock,target=/tmp/uno
 # The bin dir goes LAST on PATH: Settings' in-app update runs
 # `npm install -g`, whose /usr/local/bin/claude then takes precedence until
 # the container is recreated.
+ARG CLAUDE_CODE_CLI_VERSION=2.1.220
 COPY scripts/claude-code/package.json scripts/claude-code/package-lock.json /opt/claude-code/
 RUN --mount=type=cache,target=/root/.npm \
     set -eux; \
@@ -135,7 +137,7 @@ RUN --mount=type=cache,target=/root/.cache/pip \
     --mount=type=bind,source=extractors/jobspy/requirements.lock,target=/tmp/jobspy.lock \
     pip3 install --break-system-packages --require-hashes -r /tmp/jobspy.lock
 
-FROM runtime-base AS camoufox
+FROM os-base AS camoufox
 
 ARG TARGETARCH
 ENV CAMOUFOX_VERSION=159.0
@@ -145,8 +147,8 @@ ENV CAMOUFOX_RELEASE=beta.44
 # against its SHA-256, laid out the way camoufox-js's CamoufoxFetcher.install()
 # leaves it: the zip extracted into ~/.cache/camoufox, version.json inside it,
 # then chmod -R 755. The zip carries the uBlock Origin add-on (addons/UBO).
-# Its own stage, so the download stays cached until this step or runtime-base
-# changes.
+# Its own stage on os-base, so the download stays cached until this step or
+# os-base (base image, snapshot date, first package list) changes.
 # Anonymous GitHub fetch — no token plumbing into the build by design.
 RUN set -eux; \
     case "${TARGETARCH}" in \
@@ -237,7 +239,7 @@ RUN --mount=type=cache,target=/root/.npm \
     npm ci --workspaces --include-workspace-root --omit=dev \
     --no-audit --no-fund --progress=false
 
-FROM runtime-base AS tectonic
+FROM os-base AS tectonic
 
 ARG TARGETARCH
 ENV TECTONIC_VERSION=0.15.0
