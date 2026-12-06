@@ -22,7 +22,9 @@ printf '%s\n' "$v" | sed 's/  */ /g'
 v=$(python3 -m pip freeze --all)
 printf '%s\n' "$v" | sed 's/^/pip:/; s/==/ /'
 g=$(npm root -g)
-v=$(find /app "$g" -path '*/node_modules/*' -name package.json -type f)
+dirs="/app $g"
+[ -d /opt/claude-code ] && dirs="$dirs /opt/claude-code"
+v=$(find $dirs -path '*/node_modules/*' -name package.json -type f)
 v=$(printf '%s\n' "$v" | node -e '
 const fs = require("fs");
 const path = require("path");
