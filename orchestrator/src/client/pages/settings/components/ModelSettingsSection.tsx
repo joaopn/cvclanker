@@ -114,7 +114,6 @@ export const ModelSettingsSection: React.FC<ModelSettingsSectionProps> = ({
     selectedProvider,
     selectedProvider === llmProvider ? defaultModel : undefined,
   );
-  const deferredProvider = useDeferredValue(selectedProvider);
   const deferredBaseUrl = useDeferredValue(llmBaseUrlValue ?? "");
   const deferredApiKey = useDeferredValue(llmApiKeyValue);
   const supportsModelSuggestions =
@@ -166,7 +165,7 @@ export const ModelSettingsSection: React.FC<ModelSettingsSectionProps> = ({
 
     void api
       .getLlmModels({
-        provider: deferredProvider,
+        provider: selectedProvider,
         baseUrl: showBaseUrl ? deferredBaseUrl.trim() || undefined : undefined,
         apiKey: showApiKey ? deferredApiKey.trim() || undefined : undefined,
       })
@@ -193,8 +192,8 @@ export const ModelSettingsSection: React.FC<ModelSettingsSectionProps> = ({
   }, [
     deferredApiKey,
     deferredBaseUrl,
-    deferredProvider,
     hasAvailableApiKey,
+    selectedProvider,
     showApiKey,
     showBaseUrl,
     supportsModelSuggestions,
