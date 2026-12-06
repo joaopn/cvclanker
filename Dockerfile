@@ -191,13 +191,13 @@ RUN --mount=type=cache,target=/root/.npm \
     npm ci --workspaces --include-workspace-root --include=dev \
     --no-audit --no-fund --progress=false
 
-COPY --from=camoufox /root/.cache/camoufox /root/.cache/camoufox
-
 # Chromium headless shell for HTML-CV rendering (services/cv/html). Its system
 # libraries come from runtime-base; --with-deps here would reach the tools
-# image but not production, which takes only /ms-playwright and Camoufox's
-# cache from this stage, never its system packages.
+# image but not production, which takes only /ms-playwright from this stage,
+# never its system packages.
 RUN npx playwright install chromium-headless-shell
+
+COPY --from=camoufox /root/.cache/camoufox /root/.cache/camoufox
 
 FROM node-deps AS build-sources
 
@@ -261,7 +261,8 @@ RUN set -eux; \
     rm -f /tmp/tectonic.tar.gz /tmp/tectonic
 
 # Tectonic's TeX files for a plain article, letter and geometry, baked in so
-# those compile offline and a recreated container never downloads them again. Tectonic 0.15.0's default bundle URL
+# those compile offline and a recreated container never downloads them again.
+# Tectonic 0.15.0's default bundle URL
 # (relay.fullyjustified.net/default_bundle_v33.tar) redirects to whatever the
 # relay names; the config points every tectonic run at the fixed bundle it
 # redirects to today, and the build fails if that bundle's digest changes.
@@ -271,12 +272,11 @@ RUN set -eux; \
 ENV TECTONIC_BUNDLE_URL=https://data1b.fullyjustified.net/tlextras-2022.0r0.tar
 ENV TECTONIC_BUNDLE_DIGEST=6ffe055852f8faf66c0acbe1a7fb27f87b869a90bad1204f3bf4d9683f597c7c
 RUN --mount=type=bind,source=scripts/tectonic,target=/tmp/warmup-docs \
-    --mount=type=bind,source=scripts/smoke/fixtures/cv.tex,target=/tmp/warmup-cv.tex \
     set -eux; \
     mkdir -p /root/.config/Tectonic /tmp/warmup; \
     printf '[[default_bundles]]\nurl = "%s"\n' "${TECTONIC_BUNDLE_URL}" \
         > /root/.config/Tectonic/config.toml; \
-    cp /tmp/warmup-docs/*.tex /tmp/warmup-cv.tex /tmp/warmup/; \
+    cp /tmp/warmup-docs/*.tex /tmp/warmup/; \
     for tex in /tmp/warmup/*.tex; do tectonic --chatter minimal "$tex"; done; \
     u=$(printf '%s' "${TECTONIC_BUNDLE_URL}" | sed 's/:/,58,/g; s#/#,47,#g'); \
     test "$(ls /root/.cache/Tectonic/urls)" = "$u"; \

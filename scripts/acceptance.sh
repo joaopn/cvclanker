@@ -33,6 +33,7 @@ tools=$(cat "$logs/tools.iid")
 echo "tools $tools"
 step types docker run --rm --pull never "${src[@]}" \
   -v "$root/orchestrator/scripts:/app/orchestrator/scripts:ro" \
+  -v "$root/extractors:/app/extractors:ro" \
   -w /app "$tools" npm run check:types
 step biome docker run --rm --pull never "${src[@]}" \
   -v "$root/scripts:/app/scripts:ro" -v "$root/biome.json:/app/biome.json:ro" \

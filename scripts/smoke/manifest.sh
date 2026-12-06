@@ -15,6 +15,7 @@ v=$(sed -n 's/^url = "\(.*\)"$/\1/p' /root/.config/Tectonic/config.toml)
 test -n "$v"
 test -n "$(ls /root/.cache/Tectonic/urls)"
 d=$(cd /root/.cache/Tectonic/urls && for e in *; do c=$(cat "$e"); printf '%s=%s ' "$e" "$c"; done)
+d=${d% }
 test -d /root/.cache/Tectonic/files
 f=$(cd /root/.cache/Tectonic && find files -type f | LC_ALL=C sort | sha256sum)
 printf 'tectonic-bundle %s %s files:%s\n' "$v" "$d" "${f%% *}"
@@ -46,7 +47,7 @@ for (const f of fs.readFileSync(0, "utf8").split("\n")) {
     console.log(`npm:${path.dirname(f)} ${j.version}`);
 }')
 printf '%s\n' "$v"
-v=$(find /app -name node_modules -prune -o -name package.json -type f -exec sha256sum {} + && sha256sum /app/package-lock.json)
+v=$(find /app -name node_modules -prune -o -name package.json -type f -exec sha256sum {} + && sha256sum /app/package-lock.json /opt/claude-code/package-lock.json)
 printf '%s\n' "$v" | sed 's/^\([0-9a-f]*\)  \(.*\)$/sha256:\2 \1/'
 EOF
 )
