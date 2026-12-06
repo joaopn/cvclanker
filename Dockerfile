@@ -108,7 +108,7 @@ COPY extractors/workingnomads/package*.json ./extractors/workingnomads/
 
 # Install Node dependencies with npm cache (dev deps needed for build).
 RUN --mount=type=cache,target=/root/.npm \
-    npm install --workspaces --include-workspace-root --include=dev \
+    npm ci --workspaces --include-workspace-root --include=dev \
     --no-audit --no-fund --progress=false
 
 # Fetch Camoufox binaries before copying source to keep the download cached.
@@ -156,7 +156,7 @@ COPY extractors/workingnomads/package*.json ./extractors/workingnomads/
 
 # Install production Node dependencies only.
 RUN --mount=type=cache,target=/root/.npm \
-    npm install --workspaces --include-workspace-root --omit=dev \
+    npm ci --workspaces --include-workspace-root --omit=dev \
     --no-audit --no-fund --progress=false
 
 FROM runtime-base AS tectonic

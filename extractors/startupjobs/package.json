@@ -4,11 +4,11 @@
   "type": "module",
   "description": "startup.jobs extractor backed by the startup-jobs-scraper package",
   "dependencies": {
-    "startup-jobs-scraper": "^0.1.0"
+    "startup-jobs-scraper": "0.1.0"
   },
   "devDependencies": {
-    "@types/node": "^24.0.0",
-    "typescript": "~5.9.0"
+    "@types/node": "24.12.0",
+    "typescript": "5.9.3"
   },
   "scripts": {
     "check:types": "tsc --noEmit",

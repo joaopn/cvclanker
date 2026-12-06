@@ -5,17 +5,17 @@
   "description": "Hiring Cafe extractor - fetches jobs via browser-backed API requests",
   "main": "src/main.ts",
   "dependencies": {
-    "camoufox-js": "^0.8.0",
-    "cvclanker-shared": "^1.0.0",
-    "playwright": "^1.57.0",
-    "tsx": "^4.4.0"
+    "camoufox-js": "0.8.5",
+    "cvclanker-shared": "1.0.0",
+    "playwright": "1.59.1",
+    "tsx": "4.21.0"
   },
   "devDependencies": {
-    "@types/node": "^24.0.0",
-    "typescript": "~5.9.0"
+    "@types/node": "24.10.13",
+    "typescript": "5.9.3"
   },
   "optionalDependencies": {
-    "impit-linux-x64-gnu": "^0.1.0"
+    "impit-linux-x64-gnu": "0.1.5"
   },
   "scripts": {
     "start": "tsx src/main.ts",
