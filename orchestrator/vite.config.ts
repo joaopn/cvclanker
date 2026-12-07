@@ -52,12 +52,12 @@ export default defineConfig({
   },
   resolve: {
     alias: {
-      "@": path.resolve(__dirname, "./src"),
-      "@client": path.resolve(__dirname, "./src/client"),
-      "@server": path.resolve(__dirname, "./src/server"),
-      "@infra": path.resolve(__dirname, "./src/server/infra"),
-      "@shared": path.resolve(__dirname, "../shared/src"),
-      "cvclanker-shared": path.resolve(__dirname, "../shared/src"),
+      "@": path.resolve(import.meta.dirname, "./src"),
+      "@client": path.resolve(import.meta.dirname, "./src/client"),
+      "@server": path.resolve(import.meta.dirname, "./src/server"),
+      "@infra": path.resolve(import.meta.dirname, "./src/server/infra"),
+      "@shared": path.resolve(import.meta.dirname, "../shared/src"),
+      "cvclanker-shared": path.resolve(import.meta.dirname, "../shared/src"),
     },
   },
   server: {
