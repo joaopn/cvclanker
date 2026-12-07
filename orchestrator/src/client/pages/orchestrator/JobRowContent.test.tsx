@@ -68,14 +68,14 @@ describe("JobRowContent applied badge", () => {
    * "Applied". The two are one design, not a contradiction — do not "fix"
    * either by making the other say something else.
    */
-  it.each([
-    "applied",
-    "in_progress",
-  ] as const)("does not restate the mark on a %s row", (status) => {
-    row({ status, appliedAt: "2026-05-01T09:00:00.000Z" });
+  it.each(["applied", "in_progress"] as const)(
+    "does not restate the mark on a %s row",
+    (status) => {
+      row({ status, appliedAt: "2026-05-01T09:00:00.000Z" });
 
-    expect(screen.queryByText("Applied")).not.toBeInTheDocument();
-  });
+      expect(screen.queryByText("Applied")).not.toBeInTheDocument();
+    },
+  );
 });
 
 /**
@@ -95,15 +95,15 @@ describe("JobRowContent date pill", () => {
   const row = (overrides: Partial<JobListItem>) =>
     render(<JobRowContent job={createJob(overrides) as JobListItem} />);
 
-  it.each([
-    "applied",
-    "in_progress",
-  ] as const)("reports the application date on a %s row", (status) => {
-    row({ status, appliedAt: daysAgo(12), datePosted: daysAgo(60) });
+  it.each(["applied", "in_progress"] as const)(
+    "reports the application date on a %s row",
+    (status) => {
+      row({ status, appliedAt: daysAgo(12), datePosted: daysAgo(60) });
 
-    expect(screen.getByText("Applied 12d")).toBeInTheDocument();
-    expect(screen.queryByText("Posted 60d")).not.toBeInTheDocument();
-  });
+      expect(screen.getByText("Applied 12d")).toBeInTheDocument();
+      expect(screen.queryByText("Posted 60d")).not.toBeInTheDocument();
+    },
+  );
 
   it("hangs the exact application date off the pill", () => {
     // The Applied badge normally carries this tooltip, and it is suppressed on

@@ -55,25 +55,28 @@ describe("App chat panel", () => {
   it.each([
     ["shown", "true"],
     ["hidden", "false"],
-  ])("renders one Chat button outside the page header with the top bar %s", (_label, visible) => {
-    window.localStorage.setItem(TOP_BAR_STORAGE_VISIBLE_KEY, visible);
-    renderAt("/jobs/ready");
-    const header = screen.getByRole("banner");
-    expect(chatButtons()).toHaveLength(1);
-    expect(header).not.toContainElement(chatButtons()[0]);
-  });
+  ])(
+    "renders one Chat button outside the page header with the top bar %s",
+    (_label, visible) => {
+      window.localStorage.setItem(TOP_BAR_STORAGE_VISIBLE_KEY, visible);
+      renderAt("/jobs/ready");
+      const header = screen.getByRole("banner");
+      expect(chatButtons()).toHaveLength(1);
+      expect(header).not.toContainElement(chatButtons()[0]);
+    },
+  );
 
   it("mounts the chat panel beside the routed pages", () => {
     renderAt("/jobs/ready");
     expect(screen.getByTestId("chat-panel")).toBeInTheDocument();
   });
 
-  it.each([
-    "/sign-in",
-    "/onboarding",
-  ])("leaves the chat panel and its button out on %s", (path) => {
-    renderAt(path);
-    expect(screen.queryByTestId("chat-panel")).not.toBeInTheDocument();
-    expect(chatButtons()).toHaveLength(0);
-  });
+  it.each(["/sign-in", "/onboarding"])(
+    "leaves the chat panel and its button out on %s",
+    (path) => {
+      renderAt(path);
+      expect(screen.queryByTestId("chat-panel")).not.toBeInTheDocument();
+      expect(chatButtons()).toHaveLength(0);
+    },
+  );
 });

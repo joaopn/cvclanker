@@ -37,7 +37,7 @@ step types docker run --rm --pull never "${src[@]}" \
   -w /app "$tools" npm run check:types
 step biome docker run --rm --pull never "${src[@]}" \
   -v "$root/scripts:/app/scripts:ro" -v "$root/biome.json:/app/biome.json:ro" \
-  -w /app "$tools" ./orchestrator/node_modules/.bin/biome ci --colors=off \
+  -w /app "$tools" ./node_modules/.bin/biome ci --colors=off \
   orchestrator/src shared/src scripts
 step tests docker run --rm --pull never -e NODE_ENV=test "${src[@]}" \
   -v "$root/extractors:/app/extractors:ro" -w /app "$tools" npm run test:all

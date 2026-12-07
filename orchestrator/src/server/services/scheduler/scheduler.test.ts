@@ -393,15 +393,15 @@ describe("scheduler pass", () => {
     expect("autoSkipBadMatches" in body).toBe(false);
   });
 
-  it.each([
-    true,
-    false,
-  ])("sends an explicit auto-skip choice (%s) to the run", async (value) => {
-    await repo.createRunSchedule(dueSchedule({ autoSkipBadMatches: value }));
-    await scheduler.runSchedulerPass(now);
+  it.each([true, false])(
+    "sends an explicit auto-skip choice (%s) to the run",
+    async (value) => {
+      await repo.createRunSchedule(dueSchedule({ autoSkipBadMatches: value }));
+      await scheduler.runSchedulerPass(now);
 
-    expect(assembleRun.mock.calls[0][0].autoSkipBadMatches).toBe(value);
-  });
+      expect(assembleRun.mock.calls[0][0].autoSkipBadMatches).toBe(value);
+    },
+  );
 
   it("sweeps duplicates after a completed chain when the schedule asks", async () => {
     const created = await repo.createRunSchedule(

@@ -124,11 +124,16 @@ describe("CvPage editor", () => {
       { cvSourceFormat: "latex", isLoading: false },
       { ...cv, templatedTex: "" },
     ],
-  ])("leaves the template editor out when %s", async (_label, settings, doc) => {
-    settingsMock.current = settings;
-    apiMocks.getCvDocument.mockResolvedValue(doc);
-    renderPage();
-    expect(await screen.findByLabelText("Name")).toBeInTheDocument();
-    expect(screen.queryByLabelText("Templated LaTeX")).not.toBeInTheDocument();
-  });
+  ])(
+    "leaves the template editor out when %s",
+    async (_label, settings, doc) => {
+      settingsMock.current = settings;
+      apiMocks.getCvDocument.mockResolvedValue(doc);
+      renderPage();
+      expect(await screen.findByLabelText("Name")).toBeInTheDocument();
+      expect(
+        screen.queryByLabelText("Templated LaTeX"),
+      ).not.toBeInTheDocument();
+    },
+  );
 });

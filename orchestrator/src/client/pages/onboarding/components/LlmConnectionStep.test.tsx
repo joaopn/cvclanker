@@ -114,18 +114,21 @@ describe("LlmConnectionStep", () => {
     ["openai", "llmApiKey"],
     ["ollama", "llmBaseUrl"],
     ["claude_code", "claudeCodeOauthToken"],
-  ] as const)("cancels Enter in the %s %s field and runs Test instead", (provider, name) => {
-    const model = makeModel({ addProvider: provider });
-    const { container } = render(<Harness model={model} />);
-    const input = container.querySelector<HTMLInputElement>(
-      `input[name="${name}"]`,
-    );
-    if (!input) throw new Error(`no ${name} input`);
+  ] as const)(
+    "cancels Enter in the %s %s field and runs Test instead",
+    (provider, name) => {
+      const model = makeModel({ addProvider: provider });
+      const { container } = render(<Harness model={model} />);
+      const input = container.querySelector<HTMLInputElement>(
+        `input[name="${name}"]`,
+      );
+      if (!input) throw new Error(`no ${name} input`);
 
-    expect(fireEvent.keyDown(input, { key: "Enter" })).toBe(false);
-    expect(model.onTest).toHaveBeenCalledTimes(1);
-    expect(model.onAdd).not.toHaveBeenCalled();
-  });
+      expect(fireEvent.keyDown(input, { key: "Enter" })).toBe(false);
+      expect(model.onTest).toHaveBeenCalledTimes(1);
+      expect(model.onAdd).not.toHaveBeenCalled();
+    },
+  );
 
   it("cancels Enter without testing when Test is unavailable", () => {
     const model = makeModel({ canTest: false });

@@ -132,23 +132,23 @@ describe("applied_at backfill", () => {
     expect(await appliedAtOf("rejected")).toBe("2026-05-02T09:00:00.000Z");
   });
 
-  it.each([
-    "withdrawn",
-    "ghosted",
-  ])("stamps a closed row with the %s outcome", async (outcome) => {
-    await seed([
-      {
-        id: `closed-${outcome}`,
-        status: "closed",
-        outcome,
-        closedAt: 1786711161,
-      },
-    ]);
+  it.each(["withdrawn", "ghosted"])(
+    "stamps a closed row with the %s outcome",
+    async (outcome) => {
+      await seed([
+        {
+          id: `closed-${outcome}`,
+          status: "closed",
+          outcome,
+          closedAt: 1786711161,
+        },
+      ]);
 
-    await boot();
+      await boot();
 
-    expect(await appliedAtOf(`closed-${outcome}`)).not.toBeNull();
-  });
+      expect(await appliedAtOf(`closed-${outcome}`)).not.toBeNull();
+    },
+  );
 
   /**
    * The ambiguity guard. The jobs rebuild folds the legacy `expired`
@@ -200,22 +200,18 @@ describe("applied_at backfill", () => {
     expect(await appliedAtOf("no-outcome")).toBeNull();
   });
 
-  it.each([
-    "skipped",
-    "discovered",
-    "ready",
-    "backlog",
-    "stale",
-    "processing",
-  ])("leaves a %s row unmarked", async (status) => {
-    await seed([
-      { id: `shelf-${status}`, status, readyAt: "2026-05-01T09:00:00.000Z" },
-    ]);
+  it.each(["skipped", "discovered", "ready", "backlog", "stale", "processing"])(
+    "leaves a %s row unmarked",
+    async (status) => {
+      await seed([
+        { id: `shelf-${status}`, status, readyAt: "2026-05-01T09:00:00.000Z" },
+      ]);
 
-    await boot();
+      await boot();
 
-    expect(await appliedAtOf(`shelf-${status}`)).toBeNull();
-  });
+      expect(await appliedAtOf(`shelf-${status}`)).toBeNull();
+    },
+  );
 
   it("never overwrites a stamp the app already wrote", async () => {
     await seed([

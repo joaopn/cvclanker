@@ -120,16 +120,14 @@ describe("GET /api/stats", () => {
     expect(body.error.code).toBe("NOT_FOUND");
   });
 
-  it.each([
-    "0",
-    "-5",
-    "abc",
-    "4000",
-  ])("rejects days=%s", async (days: string) => {
-    const res = await fetch(`${baseUrl}/api/stats/overview?days=${days}`);
-    expect(res.status).toBe(400);
-    expect((await res.json()).error.code).toBe("INVALID_REQUEST");
-  });
+  it.each(["0", "-5", "abc", "4000"])(
+    "rejects days=%s",
+    async (days: string) => {
+      const res = await fetch(`${baseUrl}/api/stats/overview?days=${days}`);
+      expect(res.status).toBe(400);
+      expect((await res.json()).error.code).toBe("INVALID_REQUEST");
+    },
+  );
 
   it("accepts a valid day range", async () => {
     await seedJob({ id: "a" });

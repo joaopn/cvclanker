@@ -57,7 +57,7 @@ Local URLs:
 Run from the repository root:
 
 ```bash
-./orchestrator/node_modules/.bin/biome ci .
+./node_modules/.bin/biome ci .
 npm run check:types:shared
 npm --workspace orchestrator run check:types
 npm --workspace gradcracker-extractor run check:types

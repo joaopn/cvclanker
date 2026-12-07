@@ -125,41 +125,44 @@ describe("rescrapeUnscoreableStep", () => {
   it.each([
     ["no", "   "],
     ["too short a", "Platform engineer, Vienna, full time."],
-  ])("writes nothing and scores nothing when the page has %s description", async (_label, jobDescription) => {
-    fetchJobDraft.mockResolvedValue({
-      job: { title: "Platform Engineer", jobDescription },
-      usage: null,
-      warning: null,
-    });
+  ])(
+    "writes nothing and scores nothing when the page has %s description",
+    async (_label, jobDescription) => {
+      fetchJobDraft.mockResolvedValue({
+        job: { title: "Platform Engineer", jobDescription },
+        usage: null,
+        warning: null,
+      });
 
-    const scored = await rescrapeUnscoreableStep({
-      jobs: [shortJob()],
-      brief: "brief",
-      autoSkipCategory: null,
-    });
+      const scored = await rescrapeUnscoreableStep({
+        jobs: [shortJob()],
+        brief: "brief",
+        autoSkipCategory: null,
+      });
 
-    expect(updateJob).not.toHaveBeenCalled();
-    expect(scoreJobSuitability).not.toHaveBeenCalled();
-    expect(scored).toEqual([]);
-  });
+      expect(updateJob).not.toHaveBeenCalled();
+      expect(scoreJobSuitability).not.toHaveBeenCalled();
+      expect(scored).toEqual([]);
+    },
+  );
 
-  it.each([
-    "processing",
-    "skipped",
-  ] as const)("leaves a job alone that is %s by the time its turn comes", async (status) => {
-    getJobById.mockResolvedValue(shortJob({ status }));
+  it.each(["processing", "skipped"] as const)(
+    "leaves a job alone that is %s by the time its turn comes",
+    async (status) => {
+      getJobById.mockResolvedValue(shortJob({ status }));
 
-    const scored = await rescrapeUnscoreableStep({
-      jobs: [shortJob()],
-      brief: "brief",
-      autoSkipCategory: "bad_fit",
-    });
+      const scored = await rescrapeUnscoreableStep({
+        jobs: [shortJob()],
+        brief: "brief",
+        autoSkipCategory: "bad_fit",
+      });
 
-    expect(fetchJobDraft).not.toHaveBeenCalled();
-    expect(updateJob).not.toHaveBeenCalled();
-    expect(scoreJobSuitability).not.toHaveBeenCalled();
-    expect(scored).toEqual([]);
-  });
+      expect(fetchJobDraft).not.toHaveBeenCalled();
+      expect(updateJob).not.toHaveBeenCalled();
+      expect(scoreJobSuitability).not.toHaveBeenCalled();
+      expect(scored).toEqual([]);
+    },
+  );
 
   it("reports its progress without touching the scored count", async () => {
     await rescrapeUnscoreableStep({

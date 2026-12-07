@@ -103,20 +103,23 @@ describe("PageHeader top bar visibility", () => {
     ["a role=button element", "div", { role: "button" }],
     ["a role=link element", "div", { role: "link" }],
     ["a focusable element", "div", { tabindex: "0" }],
-  ])("keeps the bar when %s inside it is clicked", (_label, tag, attributes) => {
-    renderHeader(<div data-testid="control" />);
-    const host = screen.getByTestId("control");
-    const control = document.createElement(tag);
-    for (const [name, value] of Object.entries(attributes)) {
-      control.setAttribute(name, value);
-    }
-    // Click a child, so the control has to be found by walking up from it.
-    const inner = document.createElement("span");
-    control.appendChild(inner);
-    host.appendChild(control);
-    fireEvent.click(inner);
-    expect(host).toBeVisible();
-  });
+  ])(
+    "keeps the bar when %s inside it is clicked",
+    (_label, tag, attributes) => {
+      renderHeader(<div data-testid="control" />);
+      const host = screen.getByTestId("control");
+      const control = document.createElement(tag);
+      for (const [name, value] of Object.entries(attributes)) {
+        control.setAttribute(name, value);
+      }
+      // Click a child, so the control has to be found by walking up from it.
+      const inner = document.createElement("span");
+      control.appendChild(inner);
+      host.appendChild(control);
+      fireEvent.click(inner);
+      expect(host).toBeVisible();
+    },
+  );
 
   it("hides the bar when a tabindex=-1 element is clicked", () => {
     renderHeader(
