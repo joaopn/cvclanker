@@ -28,7 +28,7 @@ npm --workspace orchestrator run db:migrate
 npm --workspace orchestrator run dev
 ```
 
-If you are working with extractors that use Indeed or LinkedIn (powered by python-jobspy), set up the Python venv once (Python 3.11 or newer):
+If you are working with extractors that use Indeed or LinkedIn (powered by python-jobspy), set up the Python venv once (Python 3.13 or newer):
 
 ```bash
 python3 -m venv extractors/jobspy/.venv

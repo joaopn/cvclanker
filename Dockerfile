@@ -3,7 +3,7 @@
 # ============================================================================
 # SHARED BASE IMAGES
 # ============================================================================
-FROM node:26.14.0-bookworm-slim@sha256:c54438ba7af5c051f986abcbd084d07111a0c442343f3c27941806a4dddcb57c AS os-base
+FROM node:26.14.0-trixie-slim@sha256:0266f6c9d930c7e62881a56f737231ea23fc02b0e96703da0784a09032f71389 AS os-base
 
 ENV DEBIAN_FRONTEND=noninteractive
 ENV NODE_ENV=production
@@ -22,14 +22,14 @@ ARG DEBIAN_SNAPSHOT=20261206T030000Z
 RUN printf '%s\n' \
     'Types: deb' \
     "URIs: http://snapshot.debian.org/archive/debian/${DEBIAN_SNAPSHOT}" \
-    'Suites: bookworm bookworm-updates' \
+    'Suites: trixie trixie-updates' \
     'Components: main' \
     'Signed-By: /usr/share/keyrings/debian-archive-keyring.gpg' \
     'Check-Valid-Until: no' \
     '' \
     'Types: deb' \
     "URIs: http://snapshot.debian.org/archive/debian-security/${DEBIAN_SNAPSHOT}" \
-    'Suites: bookworm-security' \
+    'Suites: trixie-security' \
     'Components: main' \
     'Signed-By: /usr/share/keyrings/debian-archive-keyring.gpg' \
     'Check-Valid-Until: no' \
@@ -41,10 +41,10 @@ RUN printf '%s\n' \
 # at upload time (5e CV substrate gate).
 RUN apt-get update && apt-get install -y --no-install-recommends \
     ca-certificates \
-    python3 python3-minimal libpython3.11-minimal \
+    python3 python3-minimal libpython3.13-minimal \
     python3-pip \
-    libgtk-3-0 libgtk-3-common \
-    libdbus-glib-1-2 libxt6 libx11-xcb1 libasound2 \
+    libgtk-3-0t64 libgtk-3-common \
+    libdbus-glib-1-2 libxt6t64 libx11-xcb1 libasound2t64 \
     poppler-utils \
     curl && \
     rm -rf /var/lib/apt/lists/* /var/cache/apt/archives/*
@@ -73,8 +73,8 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 # fallback for Word CVs.
 # Lives in runtime-base so the tools image and production both get it.
 RUN apt-get update && apt-get install -y --no-install-recommends \
-    libasound2 libatk-bridge2.0-0 libatk1.0-0 libatspi2.0-0 libcairo2 \
-    libcups2 libdbus-1-3 libdrm2 libgbm1 libglib2.0-0 libnspr4 libnss3 \
+    libasound2t64 libatk-bridge2.0-0t64 libatk1.0-0t64 libatspi2.0-0t64 libcairo2 \
+    libcups2t64 libdbus-1-3 libdrm2 libgbm1 libglib2.0-0t64 libnspr4 libnss3 \
     libpango-1.0-0 libx11-6 libxcb1 libxcomposite1 libxdamage1 libxext6 \
     libxfixes3 libxkbcommon0 libxrandr2 libfontconfig1 libfreetype6 \
     fonts-noto-color-emoji && \
@@ -318,7 +318,7 @@ FROM runtime-node-deps AS production
 COPY --from=tectonic /usr/local/bin/tectonic /usr/local/bin/tectonic
 COPY --from=tectonic /root/.config/Tectonic /root/.config/Tectonic
 COPY --from=tectonic /root/.cache/Tectonic /root/.cache/Tectonic
-COPY --from=python-deps /usr/local/lib/python3.11/dist-packages /usr/local/lib/python3.11/dist-packages
+COPY --from=python-deps /usr/local/lib/python3.13/dist-packages /usr/local/lib/python3.13/dist-packages
 # Node Playwright's one browser, Chromium headless shell (HTML-CV rendering).
 # Hiring Cafe and manual job import drive Camoufox, from its own cache below.
 COPY --from=node-deps /ms-playwright /ms-playwright
