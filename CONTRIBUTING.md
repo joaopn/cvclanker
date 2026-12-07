@@ -72,7 +72,7 @@ If tests fail due to a `better-sqlite3` Node ABI mismatch, rebuild it and rerun 
 npm --workspace orchestrator rebuild better-sqlite3
 ```
 
-CI runs on Node 22.
+The app runs on Node 26.
 
 ## Project-Specific Standards
 
