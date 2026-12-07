@@ -11,13 +11,12 @@ kv debian cat /etc/debian_version
 kv camoufox cat /root/.cache/camoufox/version.json
 kv ublock node -p 'require("/root/.cache/camoufox/addons/UBO/manifest.json").version || process.exit(1)'
 kv tectonic tectonic --version
-v=$(sed -n 's/^url = "\(.*\)"$/\1/p' /root/.config/Tectonic/config.toml)
+v=$(sed -n 's/^url = "\(.*\)"$/\1/p' /root/.config/tectonic/config.toml)
 test -n "$v"
-test -n "$(ls /root/.cache/Tectonic/urls)"
-d=$(cd /root/.cache/Tectonic/urls && for e in *; do c=$(cat "$e"); printf '%s=%s ' "$e" "$c"; done)
-d=${d% }
-test -d /root/.cache/Tectonic/files
-f=$(cd /root/.cache/Tectonic && find files -type f | LC_ALL=C sort | sha256sum)
+d=$(ls -A /root/.cache/tectonic/bundles/data)
+test -n "$d"
+d=$(printf '%s' "$d" | tr '\n' ' ')
+f=$(cd /root/.cache/tectonic/bundles && find data -type f | LC_ALL=C sort | sha256sum)
 printf 'tectonic-bundle %s %s files:%s\n' "$v" "$d" "${f%% *}"
 v=$(sha256sum /root/.cache/camoufox/GeoLite2-City.mmdb)
 b=$(node -e 'require("maxmind").open("/root/.cache/camoufox/GeoLite2-City.mmdb").then((r) => console.log(r.metadata.buildEpoch.toISOString()))')

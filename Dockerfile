@@ -266,15 +266,16 @@ RUN --mount=type=cache,target=/root/.npm \
 FROM os-base AS tectonic
 
 ARG TARGETARCH
-ENV TECTONIC_VERSION=0.15.0
+ENV TECTONIC_VERSION=0.17.0
 
 # Install Tectonic for local LaTeX resume rendering.
-# Upstream publishes a musl Linux ARM build but not a glibc one, so map
-# Docker's target architecture to the matching release asset explicitly.
+# Both architectures use upstream's static musl build, which needs no system
+# libraries; map Docker's target architecture to the matching release asset
+# explicitly.
 RUN set -eux; \
     case "${TARGETARCH}" in \
-        amd64) tectonic_arch="x86_64-unknown-linux-gnu"; tectonic_sha256="875fbbc9ab48560d7776088c608e0beee49197b57ab4a2f6c5385b2c661c842f" ;; \
-        arm64) tectonic_arch="aarch64-unknown-linux-musl"; tectonic_sha256="1f59f9fb8eb65e8ba18658fc9016767e7d3e12488ded8b8fffa34254e51ce42c" ;; \
+        amd64) tectonic_arch="x86_64-unknown-linux-musl"; tectonic_sha256="8533d07f9ccbd7a65824b9e0459041bca34af1eb33daba48f59215593753a3b7" ;; \
+        arm64) tectonic_arch="aarch64-unknown-linux-musl"; tectonic_sha256="b10954a95404f3ab2328d2fa59a5ebab8e657f893fab096f98be8db7c0c979b8" ;; \
         *) echo "Unsupported TARGETARCH for Tectonic: ${TARGETARCH}" >&2; exit 1 ;; \
     esac; \
     tectonic_asset="tectonic-${TECTONIC_VERSION}-${tectonic_arch}.tar.gz"; \
@@ -288,25 +289,26 @@ RUN set -eux; \
 
 # Tectonic's TeX files for a plain article, letter and geometry, baked in so
 # those compile offline and a recreated container never downloads them again.
-# Tectonic 0.15.0's default bundle URL
-# (relay.fullyjustified.net/default_bundle_v33.tar) redirects to whatever the
-# relay names; the config points every tectonic run at the fixed bundle it
-# redirects to today, and the build fails if that bundle's digest changes.
-# Compiling the warm-up documents fills the cache (~/.cache/Tectonic) with
-# what they need; a CV needing a file outside it fetches that file from the
-# same bundle when online.
+# The config (~/.config/tectonic/config.toml) points every tectonic run at a
+# fixed bundle, and the build fails if that bundle's digest changes or any
+# other bundle gets cached. Compiling the warm-up documents fills the cache
+# (~/.cache/tectonic, under bundles/data/<bundle digest>/) with what they
+# need; a CV needing a file outside it fetches that file from the same bundle
+# when online.
 ENV TECTONIC_BUNDLE_URL=https://data1b.fullyjustified.net/tlextras-2022.0r0.tar
 ENV TECTONIC_BUNDLE_DIGEST=6ffe055852f8faf66c0acbe1a7fb27f87b869a90bad1204f3bf4d9683f597c7c
 RUN --mount=type=bind,source=scripts/tectonic,target=/tmp/warmup-docs \
     set -eux; \
-    mkdir -p /root/.config/Tectonic /tmp/warmup; \
+    mkdir -p /root/.config/tectonic /tmp/warmup; \
     printf '[[default_bundles]]\nurl = "%s"\n' "${TECTONIC_BUNDLE_URL}" \
-        > /root/.config/Tectonic/config.toml; \
+        > /root/.config/tectonic/config.toml; \
     cp /tmp/warmup-docs/*.tex /tmp/warmup/; \
     for tex in /tmp/warmup/*.tex; do tectonic --chatter minimal "$tex"; done; \
+    d=/root/.cache/tectonic/bundles/data; \
     u=$(printf '%s' "${TECTONIC_BUNDLE_URL}" | sed 's/:/,58,/g; s#/#,47,#g'); \
-    test "$(ls /root/.cache/Tectonic/urls)" = "$u"; \
-    test "$(cat "/root/.cache/Tectonic/urls/$u")" = "${TECTONIC_BUNDLE_DIGEST}"; \
+    test "$(ls -A "$d" | LC_ALL=C sort)" = "$(printf '%s\n' "${TECTONIC_BUNDLE_DIGEST}" "${TECTONIC_BUNDLE_DIGEST}.index" "$u.prefetch" | LC_ALL=C sort)"; \
+    test -d "$d/${TECTONIC_BUNDLE_DIGEST}"; \
+    test -n "$(ls -A "$d/${TECTONIC_BUNDLE_DIGEST}")"; \
     rm -rf /tmp/warmup
 
 # ============================================================================
@@ -316,8 +318,8 @@ FROM runtime-node-deps AS production
 
 # Copy production-only runtime assets from sibling stages.
 COPY --from=tectonic /usr/local/bin/tectonic /usr/local/bin/tectonic
-COPY --from=tectonic /root/.config/Tectonic /root/.config/Tectonic
-COPY --from=tectonic /root/.cache/Tectonic /root/.cache/Tectonic
+COPY --from=tectonic /root/.config/tectonic /root/.config/tectonic
+COPY --from=tectonic /root/.cache/tectonic /root/.cache/tectonic
 COPY --from=python-deps /usr/local/lib/python3.13/dist-packages /usr/local/lib/python3.13/dist-packages
 # Node Playwright's one browser, Chromium headless shell (HTML-CV rendering).
 # Hiring Cafe and manual job import drive Camoufox, from its own cache below.

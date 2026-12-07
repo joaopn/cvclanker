@@ -117,7 +117,7 @@ The data directory is `/app/data` inside the container: `./data` on the dev path
 
 | Program | Used for |
 |---|---|
-| Tectonic 0.15.0 | Compiling LaTeX CVs; never run with shell escape. |
+| Tectonic 0.17.0 | Compiling LaTeX CVs; never run with shell escape. |
 | `pdftotext` (poppler) | The CV upload gate: the templated PDF's text must match the original's. |
 | LibreOffice Writer + unoserver | Converting Word CVs to a PDF preview, through a long-lived conversion daemon. |
 | Chromium headless shell (Playwright) | Printing HTML CVs to PDF: one shared browser, JavaScript off, every request answered from the uploaded files. |
