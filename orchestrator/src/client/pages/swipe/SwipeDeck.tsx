@@ -147,7 +147,7 @@ interface SwipeDeckBodyProps {
   tailorPending: boolean;
   canUndo: boolean;
   undo: () => Promise<void>;
-  cardRef: React.RefObject<SwipeCardHandle>;
+  cardRef: React.RefObject<SwipeCardHandle | null>;
   filtersActive: boolean;
   sorterLabel: string | null;
   onOpenFilters: () => void;

@@ -14,7 +14,7 @@ type UseScrollToJobItemParams = {
   selectedJobId: string | null;
   isDesktop: boolean;
   onEnsureJobSelected: (jobId: string) => void;
-  listHandleRef: RefObject<VirtualListHandle>;
+  listHandleRef: RefObject<VirtualListHandle | null>;
 };
 
 export const useScrollToJobItem = ({

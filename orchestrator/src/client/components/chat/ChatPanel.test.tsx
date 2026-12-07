@@ -390,7 +390,9 @@ describe("chat button and panel", () => {
     );
 
     const turn = await startTurn("How many jobs have I applied to?");
-    expect(toggle).toHaveAttribute("aria-disabled", "true");
+    await waitFor(() =>
+      expect(toggle).toHaveAttribute("aria-disabled", "true"),
+    );
     fireEvent.click(toggle);
     await new Promise((resolve) => setTimeout(resolve, 0));
     expect(api.updateSettings).not.toHaveBeenCalled();
