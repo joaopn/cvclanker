@@ -376,3 +376,74 @@ describe("provider instance test route", () => {
     });
   });
 });
+
+describe("provider instance mappings", () => {
+  let server: Server;
+  let baseUrl: string;
+  let closeDb: () => void;
+  let tempDir: string;
+
+  beforeEach(async () => {
+    ({ server, baseUrl, closeDb, tempDir } = await startServer());
+  });
+
+  afterEach(async () => {
+    await stopServer({ server, closeDb, tempDir });
+  });
+
+  async function send(method: "POST" | "PUT", path: string, body: unknown) {
+    const res = await fetch(`${baseUrl}${path}`, {
+      method,
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify(body),
+    });
+    return { status: res.status, body: await res.json() };
+  }
+
+  async function storedMappings(id: string) {
+    const res = await fetch(`${baseUrl}/api/provider-instances`);
+    const body = await res.json();
+    const apify = body.data.providers.find(
+      (provider: { id: string }) => provider.id === "apify",
+    );
+    return apify.instances.find((row: { id: string }) => row.id === id)
+      .mappings;
+  }
+
+  const instanceInput = {
+    providerId: "apify",
+    actorRef: "curious_coder/linkedin-jobs-scraper",
+    label: "LinkedIn",
+    inputTemplateJson: "{}",
+  };
+
+  it("creates an instance whose mappings name only some of the global fields", async () => {
+    const mappings = { city: false, maxAgeDays: true };
+
+    const created = await send("POST", "/api/provider-instances", {
+      ...instanceInput,
+      mappings,
+    });
+
+    expect(created.status).toBe(200);
+    expect(await storedMappings(created.body.data.id)).toEqual(mappings);
+  });
+
+  it("updates an instance with mappings naming only some of the global fields", async () => {
+    const created = await send(
+      "POST",
+      "/api/provider-instances",
+      instanceInput,
+    );
+    const mappings = { searchTerms: false };
+
+    const updated = await send(
+      "PUT",
+      `/api/provider-instances/${created.body.data.id}`,
+      { mappings },
+    );
+
+    expect(updated.status).toBe(200);
+    expect(await storedMappings(created.body.data.id)).toEqual(mappings);
+  });
+});

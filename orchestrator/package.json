@@ -78,7 +78,7 @@
     "tsx": "4.23.15",
     "vaul": "1.1.2",
     "yaml": "2.9.1",
-    "zod": "3.25.76"
+    "zod": "4.6.7"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.10",

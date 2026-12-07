@@ -34,7 +34,7 @@ const createSchema = z.object({
   enabled: z.boolean().optional(),
   inputTemplateJson: z.string().min(1).max(50_000),
   outputMappingJson: z.string().max(50_000).optional(),
-  mappings: z.record(globalFieldEnum, z.boolean()).optional(),
+  mappings: z.partialRecord(globalFieldEnum, z.boolean()).optional(),
   maxJobs: z.number().int().positive().max(10_000).optional(),
   maxAgeDays: z.number().int().positive().max(365).optional(),
 });
@@ -46,7 +46,7 @@ const updateSchema = z.object({
   enabled: z.boolean().optional(),
   inputTemplateJson: z.string().min(1).max(50_000).optional(),
   outputMappingJson: z.string().max(50_000).optional(),
-  mappings: z.record(globalFieldEnum, z.boolean()).optional(),
+  mappings: z.partialRecord(globalFieldEnum, z.boolean()).optional(),
   // null clears the per-instance override; omit to leave unchanged.
   maxJobs: z.number().int().positive().max(10_000).nullable().optional(),
   maxAgeDays: z.number().int().positive().max(365).nullable().optional(),

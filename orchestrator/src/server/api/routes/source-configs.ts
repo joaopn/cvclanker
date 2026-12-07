@@ -23,8 +23,8 @@ const globalFieldEnum = z.enum(
 
 const upsertSchema = z.object({
   enabled: z.boolean().optional(),
-  config: z.record(z.string()).optional(),
-  mappings: z.record(globalFieldEnum, z.boolean()).optional(),
+  config: z.record(z.string(), z.string()).optional(),
+  mappings: z.partialRecord(globalFieldEnum, z.boolean()).optional(),
 });
 
 function emptyRow(extractorId: string): SourceConfigRow {
