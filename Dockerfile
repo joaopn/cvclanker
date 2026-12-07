@@ -104,7 +104,7 @@ RUN --mount=type=bind,source=scripts/unoserver/requirements.lock,target=/tmp/uno
 # The bin dir goes LAST on PATH: Settings' in-app update runs
 # `npm install -g`, whose /usr/local/bin/claude then takes precedence until
 # the container is recreated.
-ARG CLAUDE_CODE_CLI_VERSION=2.1.220
+ARG CLAUDE_CODE_CLI_VERSION=2.1.337
 COPY scripts/claude-code/package.json scripts/claude-code/package-lock.json /opt/claude-code/
 RUN --mount=type=cache,target=/root/.npm \
     set -eux; \
