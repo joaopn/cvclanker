@@ -185,7 +185,7 @@ describe("checkHtmlBundleBounded", () => {
   it(
     "stops a check that runs out of its heap",
     async () => {
-      const blob = Buffer.alloc(6_000_000, 7).toString("base64");
+      const blob = Buffer.alloc(48_000_000, 7).toString("base64");
       const large = `<!doctype html><img src="data:image/png;base64,${blob}"><p>x</p>`;
       // The same limit lets an ordinary page through, so the reject below is
       // the page's cost, not the worker failing to start.

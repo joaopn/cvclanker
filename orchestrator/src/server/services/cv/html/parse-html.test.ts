@@ -130,10 +130,11 @@ describe("checkHtmlBundleUnbounded — accepted pages", () => {
 });
 
 describe("checkHtmlBundleUnbounded — bounds", () => {
-  // A known mutation-XSS shape: on a second read, the parser turns the
-  // title attribute's text into real elements.
+  // A known mutation-XSS shape: the <mglyph> is moved out of the table, so on
+  // the first read its <style> is HTML and holds `inner` as text; on the
+  // second read it sits in MathML and `inner` becomes real elements.
   const smuggling = (inner: string) =>
-    `<!doctype html><math><mtext><table><mglyph><style><!--</style><img title="--></mglyph>${inner}<!--"><!-- -->`;
+    `<!doctype html><math><mtext><table><mglyph><style>${inner}`;
 
   it("checks what the page parses to on a second read", () => {
     expect(
