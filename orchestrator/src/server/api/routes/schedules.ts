@@ -114,7 +114,7 @@ schedulesRouter.post(
 
 schedulesRouter.put(
   "/:id",
-  asyncRoute(async (req: Request, res: Response) => {
+  asyncRoute(async (req: Request<{ id: string }>, res: Response) => {
     const existing = await getRunSchedule(req.params.id);
     if (!existing) throw notFound("Schedule not found");
 
@@ -139,7 +139,7 @@ schedulesRouter.put(
 
 schedulesRouter.delete(
   "/:id",
-  asyncRoute(async (req: Request, res: Response) => {
+  asyncRoute(async (req: Request<{ id: string }>, res: Response) => {
     const existing = await getRunSchedule(req.params.id);
     if (!existing) throw notFound("Schedule not found");
     await deleteRunSchedule(req.params.id);
@@ -157,7 +157,7 @@ schedulesRouter.delete(
  */
 schedulesRouter.post(
   "/:id/run-now",
-  asyncRoute(async (req: Request, res: Response) => {
+  asyncRoute(async (req: Request<{ id: string }>, res: Response) => {
     const schedule = await getRunSchedule(req.params.id);
     if (!schedule) throw notFound("Schedule not found");
     if (getPipelineStatus().isRunning) {

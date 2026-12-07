@@ -63,13 +63,13 @@ export function fail(
   res.status(error.status).json(payload);
 }
 
-export function asyncRoute(
+export function asyncRoute<P = Request["params"]>(
   handler: (
-    req: Request,
+    req: Request<P>,
     res: Response,
     next: NextFunction,
   ) => Promise<unknown>,
-): RequestHandler {
+): RequestHandler<P> {
   return (req, res, next) => {
     Promise.resolve(handler(req, res, next)).catch(next);
   };

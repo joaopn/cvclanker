@@ -1545,23 +1545,20 @@ jobsRouter.get("/actions/batches/stream", (req: Request, res: Response) => {
  * Tasks already awaiting a provider run to completion; only undispatched items
  * are dropped, so the batch settles at `completed < requested`.
  */
-jobsRouter.post(
-  "/actions/batches/:id/cancel",
-  (req: Request, res: Response) => {
-    // Refused for three distinct reasons — unknown id, already finished, or a
-    // batch whose caller returns the full result set itself — so the message
-    // covers all three rather than claiming the id does not exist.
-    const cancelled = cancelJobActionBatch(req.params.id);
-    if (!cancelled) {
-      return fail(res, notFound("No cancellable batch running with that id"));
-    }
-    logger.info("Job action batch cancellation requested", {
-      route: "POST /api/jobs/actions/batches/:id/cancel",
-      batchId: req.params.id,
-    });
-    ok(res, { cancelled: true });
-  },
-);
+jobsRouter.post("/actions/batches/:id/cancel", (req, res) => {
+  // Refused for three distinct reasons — unknown id, already finished, or a
+  // batch whose caller returns the full result set itself — so the message
+  // covers all three rather than claiming the id does not exist.
+  const cancelled = cancelJobActionBatch(req.params.id);
+  if (!cancelled) {
+    return fail(res, notFound("No cancellable batch running with that id"));
+  }
+  logger.info("Job action batch cancellation requested", {
+    route: "POST /api/jobs/actions/batches/:id/cancel",
+    batchId: req.params.id,
+  });
+  ok(res, { cancelled: true });
+});
 
 const sweepStaleRequestSchema = z.object({
   thresholdDays: z.number().int().min(1).max(365),
@@ -1655,7 +1652,7 @@ jobsRouter.post("/sweep-stale", async (req: Request, res: Response) => {
   }
 });
 
-jobsRouter.post("/:id/process", async (req: Request, res: Response) => {
+jobsRouter.post("/:id/process", async (req, res) => {
   const forceRaw = req.query.force as string | undefined;
   const force = forceRaw === "1" || forceRaw === "true";
   const result = await executeJobActionForJob("move_to_ready", req.params.id, {
@@ -1666,13 +1663,13 @@ jobsRouter.post("/:id/process", async (req: Request, res: Response) => {
   ok(res, result.job);
 });
 
-jobsRouter.post("/:id/skip", async (req: Request, res: Response) => {
+jobsRouter.post("/:id/skip", async (req, res) => {
   const result = await executeJobActionForJob("skip", req.params.id);
   if (!result.ok) return fail(res, mapJobActionFailure(result));
   ok(res, result.job);
 });
 
-jobsRouter.post("/:id/rescore", async (req: Request, res: Response) => {
+jobsRouter.post("/:id/rescore", async (req, res) => {
   const result = await executeJobActionForJob("rescore", req.params.id, {
     getBriefForRescore: createSharedRescoreBriefLoader(),
   });
@@ -1683,7 +1680,7 @@ jobsRouter.post("/:id/rescore", async (req: Request, res: Response) => {
 // Recompute ATS keyword coverage against the CURRENT CV (per-job overrides
 // else source defaults) without re-tailoring or regenerating the PDF. Pure
 // string match over the job's existing keyword universe (matched ∪ skipped).
-jobsRouter.post("/:id/refresh-ats", async (req: Request, res: Response) => {
+jobsRouter.post("/:id/refresh-ats", async (req, res) => {
   try {
     const job = await jobsRepo.getJobById(req.params.id);
     if (!job) return fail(res, notFound("Job not found"));
@@ -1731,7 +1728,7 @@ jobsRouter.post("/:id/refresh-ats", async (req: Request, res: Response) => {
 /**
  * GET /api/jobs/:id - Get a single job
  */
-jobsRouter.get("/:id", async (req: Request, res: Response) => {
+jobsRouter.get("/:id", async (req, res) => {
   try {
     const job = await jobsRepo.getJobById(req.params.id);
     if (!job) {
@@ -1756,7 +1753,7 @@ jobsRouter.get("/:id", async (req: Request, res: Response) => {
 /**
  * GET /api/jobs/:id/notes - Get notes for a job
  */
-jobsRouter.get("/:id/notes", async (req: Request, res: Response) => {
+jobsRouter.get("/:id/notes", async (req, res) => {
   const requestId = String(res.getHeader("x-request-id") || "unknown");
 
   try {
@@ -1801,7 +1798,7 @@ jobsRouter.get("/:id/notes", async (req: Request, res: Response) => {
 /**
  * POST /api/jobs/:id/notes - Create a note for a job
  */
-jobsRouter.post("/:id/notes", async (req: Request, res: Response) => {
+jobsRouter.post("/:id/notes", async (req, res) => {
   const requestId = String(res.getHeader("x-request-id") || "unknown");
 
   try {
@@ -1857,7 +1854,7 @@ jobsRouter.post("/:id/notes", async (req: Request, res: Response) => {
 /**
  * PATCH /api/jobs/:id/notes/:noteId - Update a job note
  */
-jobsRouter.patch("/:id/notes/:noteId", async (req: Request, res: Response) => {
+jobsRouter.patch("/:id/notes/:noteId", async (req, res) => {
   const requestId = String(res.getHeader("x-request-id") || "unknown");
 
   try {
@@ -1928,7 +1925,7 @@ jobsRouter.patch("/:id/notes/:noteId", async (req: Request, res: Response) => {
 /**
  * DELETE /api/jobs/:id/notes/:noteId - Delete a job note
  */
-jobsRouter.delete("/:id/notes/:noteId", async (req: Request, res: Response) => {
+jobsRouter.delete("/:id/notes/:noteId", async (req, res) => {
   const requestId = String(res.getHeader("x-request-id") || "unknown");
 
   try {
@@ -1990,7 +1987,7 @@ jobsRouter.delete("/:id/notes/:noteId", async (req: Request, res: Response) => {
 /**
  * PATCH /api/jobs/:id/outcome - Close out application
  */
-jobsRouter.patch("/:id/outcome", async (req: Request, res: Response) => {
+jobsRouter.patch("/:id/outcome", async (req, res) => {
   try {
     const input = updateOutcomeSchema.parse(req.body);
     const closedAt = input.outcome
@@ -2014,7 +2011,7 @@ jobsRouter.patch("/:id/outcome", async (req: Request, res: Response) => {
   }
 });
 
-jobsRouter.patch("/:id", async (req: Request, res: Response) => {
+jobsRouter.patch("/:id", async (req, res) => {
   try {
     const input = updateJobSchema.parse(req.body);
     const settings = await getEffectiveSettings();
@@ -2128,7 +2125,7 @@ jobsRouter.patch("/:id", async (req: Request, res: Response) => {
 /**
  * POST /api/jobs/:id/summarize - Generate AI summary and suggest projects
  */
-jobsRouter.post("/:id/summarize", async (req: Request, res: Response) => {
+jobsRouter.post("/:id/summarize", async (req, res) => {
   try {
     const forceRaw = req.query.force as string | undefined;
     const force = forceRaw === "1" || forceRaw === "true";
@@ -2160,7 +2157,7 @@ jobsRouter.post("/:id/summarize", async (req: Request, res: Response) => {
 /**
  * POST /api/jobs/:id/generate-pdf - Generate PDF using current manual overrides
  */
-jobsRouter.post("/:id/generate-pdf", async (req: Request, res: Response) => {
+jobsRouter.post("/:id/generate-pdf", async (req, res) => {
   try {
     const result = await generateFinalPdf(req.params.id, {
       requestOrigin: resolveRequestOrigin(req),
@@ -2193,7 +2190,7 @@ jobsRouter.post("/:id/generate-pdf", async (req: Request, res: Response) => {
  * personal_brief + JD + active CV fields, re-render the PDF, and update
  * tailoredFields + tailoringMatched/Skipped + pdfPath in place.
  */
-jobsRouter.post("/:id/re-tailor", async (req: Request, res: Response) => {
+jobsRouter.post("/:id/re-tailor", async (req, res) => {
   try {
     const result = await processJob(req.params.id, {
       requestOrigin: resolveRequestOrigin(req),
@@ -2227,23 +2224,20 @@ jobsRouter.post("/:id/re-tailor", async (req: Request, res: Response) => {
  * document's body field; merges the returned override into
  * `coverLetterFieldOverrides`. Returns the updated job.
  */
-jobsRouter.post(
-  "/:id/generate-cover-letter",
-  async (req: Request, res: Response) => {
-    try {
-      const result = await generateCoverLetter({ jobId: req.params.id });
-      if (!result.success) {
-        return fail(
-          res,
-          badRequest(result.error ?? "Cover-letter generation failed"),
-        );
-      }
-      ok(res, result.job);
-    } catch (error) {
-      fail(res, toAppError(error));
+jobsRouter.post("/:id/generate-cover-letter", async (req, res) => {
+  try {
+    const result = await generateCoverLetter({ jobId: req.params.id });
+    if (!result.success) {
+      return fail(
+        res,
+        badRequest(result.error ?? "Cover-letter generation failed"),
+      );
     }
-  },
-);
+    ok(res, result.job);
+  } catch (error) {
+    fail(res, toAppError(error));
+  }
+});
 
 /**
  * POST /api/jobs/:id/generate-interview-prep - Run Interview QA for this
@@ -2256,60 +2250,54 @@ const generateInterviewPrepSchema = z.object({
   steer: z.string().max(2000).optional(),
 });
 
-jobsRouter.post(
-  "/:id/generate-interview-prep",
-  async (req: Request, res: Response) => {
-    const parsed = generateInterviewPrepSchema.safeParse(req.body ?? {});
-    if (!parsed.success) {
-      return fail(res, badRequest("Invalid interview-prep request."));
+jobsRouter.post("/:id/generate-interview-prep", async (req, res) => {
+  const parsed = generateInterviewPrepSchema.safeParse(req.body ?? {});
+  if (!parsed.success) {
+    return fail(res, badRequest("Invalid interview-prep request."));
+  }
+  try {
+    const result = await generateInterviewPrep({
+      jobId: req.params.id,
+      steer: parsed.data.steer,
+    });
+    if (!result.success) {
+      return fail(
+        res,
+        badRequest(result.error ?? "Interview QA generation failed"),
+      );
     }
-    try {
-      const result = await generateInterviewPrep({
-        jobId: req.params.id,
-        steer: parsed.data.steer,
-      });
-      if (!result.success) {
-        return fail(
-          res,
-          badRequest(result.error ?? "Interview QA generation failed"),
-        );
-      }
-      ok(res, result.job);
-    } catch (error) {
-      fail(res, toAppError(error));
-    }
-  },
-);
+    ok(res, result.job);
+  } catch (error) {
+    fail(res, toAppError(error));
+  }
+});
 
 /**
  * POST /api/jobs/:id/render-cover-letter - Render the cover-letter PDF
  * for this job by substituting `coverLetterFieldOverrides` (textarea
  * state) into the active cover-letter doc's templated tex. No LLM call.
  */
-jobsRouter.post(
-  "/:id/render-cover-letter",
-  async (req: Request, res: Response) => {
-    try {
-      const result = await renderCoverLetterPdf({ jobId: req.params.id });
-      if (!result.success) {
-        return fail(
-          res,
-          badRequest(result.error ?? "Cover-letter render failed"),
-        );
-      }
-      ok(res, result.job);
-    } catch (error) {
-      fail(res, toAppError(error));
+jobsRouter.post("/:id/render-cover-letter", async (req, res) => {
+  try {
+    const result = await renderCoverLetterPdf({ jobId: req.params.id });
+    if (!result.success) {
+      return fail(
+        res,
+        badRequest(result.error ?? "Cover-letter render failed"),
+      );
     }
-  },
-);
+    ok(res, result.job);
+  } catch (error) {
+    fail(res, toAppError(error));
+  }
+});
 
 /**
  * POST /api/jobs/:id/render-cv - Render the CV PDF for this job by
  * substituting `tailoredFields` (per-field override map) into the
  * pinned CV doc's templated tex. No LLM call — just template + tectonic.
  */
-jobsRouter.post("/:id/render-cv", async (req: Request, res: Response) => {
+jobsRouter.post("/:id/render-cv", async (req, res) => {
   try {
     const result = await renderCvPdf({ jobId: req.params.id });
     if (!result.success) {
@@ -2324,7 +2312,7 @@ jobsRouter.post("/:id/render-cv", async (req: Request, res: Response) => {
 /**
  * POST /api/jobs/:id/apply - Mark a job as applied
  */
-jobsRouter.post("/:id/apply", async (req: Request, res: Response) => {
+jobsRouter.post("/:id/apply", async (req, res) => {
   try {
     const job = await jobsRepo.getJobById(req.params.id);
 
@@ -2375,33 +2363,30 @@ jobsRouter.delete("/status/:status", async (req: Request, res: Response) => {
  * DELETE /api/jobs/category/:category - Clear jobs whose suitability_category
  * is at-or-below the supplied category (excluding post-apply statuses).
  */
-jobsRouter.delete(
-  "/category/:category",
-  async (req: Request, res: Response) => {
-    try {
-      const raw = req.params.category;
-      if (!(SUITABILITY_CATEGORIES as readonly string[]).includes(raw)) {
-        return fail(
-          res,
-          badRequest(
-            `Category must be one of: ${SUITABILITY_CATEGORIES.join(", ")}`,
-          ),
-        );
-      }
-      const category = raw as (typeof SUITABILITY_CATEGORIES)[number];
-      const targetRank = SUITABILITY_CATEGORIES.indexOf(category);
-      const categoriesToDelete = SUITABILITY_CATEGORIES.filter(
-        (_value, idx) => idx >= targetRank,
+jobsRouter.delete("/category/:category", async (req, res) => {
+  try {
+    const raw = req.params.category;
+    if (!(SUITABILITY_CATEGORIES as readonly string[]).includes(raw)) {
+      return fail(
+        res,
+        badRequest(
+          `Category must be one of: ${SUITABILITY_CATEGORIES.join(", ")}`,
+        ),
       );
-      const count = await jobsRepo.deleteJobsByCategory(categoriesToDelete);
-
-      ok(res, {
-        message: `Cleared ${count} jobs at or below "${category}"`,
-        count,
-        category,
-      });
-    } catch (error) {
-      fail(res, toAppError(error));
     }
-  },
-);
+    const category = raw as (typeof SUITABILITY_CATEGORIES)[number];
+    const targetRank = SUITABILITY_CATEGORIES.indexOf(category);
+    const categoriesToDelete = SUITABILITY_CATEGORIES.filter(
+      (_value, idx) => idx >= targetRank,
+    );
+    const count = await jobsRepo.deleteJobsByCategory(categoriesToDelete);
+
+    ok(res, {
+      message: `Cleared ${count} jobs at or below "${category}"`,
+      count,
+      category,
+    });
+  } catch (error) {
+    fail(res, toAppError(error));
+  }
+});

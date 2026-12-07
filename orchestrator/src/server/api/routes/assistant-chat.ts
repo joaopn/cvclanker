@@ -4,7 +4,7 @@ import { setupSse, writeSseData } from "@infra/sse";
 import * as chatService from "@server/services/assistant-chat";
 import { listChatModels } from "@server/services/assistant-chat-models";
 import type { ChatStreamEvent } from "@shared/types";
-import { Router } from "express";
+import { type Request, Router } from "express";
 import { z } from "zod";
 
 export const assistantChatRouter = Router();
@@ -38,7 +38,7 @@ assistantChatRouter.post(
 
 assistantChatRouter.get(
   "/threads/:id/messages",
-  asyncRoute(async (req, res) => {
+  asyncRoute(async (req: Request<{ id: string }>, res) => {
     ok(res, {
       messages: await chatService.listChatMessages(req.params.id),
     });
@@ -47,7 +47,7 @@ assistantChatRouter.get(
 
 assistantChatRouter.post(
   "/threads/:id/messages",
-  asyncRoute(async (req, res) => {
+  asyncRoute(async (req: Request<{ id: string }>, res) => {
     const parsed = sendMessageSchema.safeParse(req.body ?? {});
     if (!parsed.success) {
       return fail(
@@ -94,7 +94,7 @@ assistantChatRouter.post(
 
 assistantChatRouter.post(
   "/threads/:id/cancel",
-  asyncRoute(async (req, res) => {
+  asyncRoute(async (req: Request<{ id: string }>, res) => {
     ok(res, chatService.cancelChatTurn(req.params.id));
   }),
 );

@@ -265,7 +265,7 @@ const providerCredentialSchema = z.object({
 
 settingsRouter.put(
   "/llm-credentials/:provider",
-  asyncRoute(async (req: Request, res: Response) => {
+  asyncRoute(async (req: Request<{ provider: string }>, res: Response) => {
     const provider = normalizeProviderId(req.params.provider);
     if (!provider) {
       return fail(
@@ -310,7 +310,7 @@ settingsRouter.put(
 
 settingsRouter.delete(
   "/llm-credentials/:provider",
-  asyncRoute(async (req: Request, res: Response) => {
+  asyncRoute(async (req: Request<{ provider: string }>, res: Response) => {
     const provider = normalizeProviderId(req.params.provider);
     if (!provider) {
       return fail(

@@ -23,7 +23,7 @@
 import { logger } from "@infra/logger";
 import { getJobPdf, type JobPdfKind } from "@server/repositories/job-pdfs";
 import { looksLikeZip } from "@server/services/cv/html/zip-reader";
-import { type Request, type Response, Router } from "express";
+import { Router } from "express";
 
 // Job ids are randomUUID(); the charset class stays a superset for safety.
 const FILENAME_PATTERN =
@@ -52,7 +52,7 @@ const SERVED = {
 
 export const pdfFilesRouter = Router();
 
-pdfFilesRouter.get("/:filename", async (req: Request, res: Response) => {
+pdfFilesRouter.get("/:filename", async (req, res) => {
   try {
     const match = FILENAME_PATTERN.exec(req.params.filename);
     if (!match) {

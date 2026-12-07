@@ -202,7 +202,7 @@ coverLetterRouter.get(
   },
 );
 
-coverLetterRouter.get("/:id", async (req: Request, res: Response) => {
+coverLetterRouter.get("/:id", async (req, res) => {
   try {
     const document = await repo.getCoverLetterDocumentById(req.params.id);
     if (!document) {
@@ -214,7 +214,7 @@ coverLetterRouter.get("/:id", async (req: Request, res: Response) => {
   }
 });
 
-coverLetterRouter.patch("/:id", async (req: Request, res: Response) => {
+coverLetterRouter.patch("/:id", async (req, res) => {
   try {
     const input = updateCoverLetterSchema.parse(req.body ?? {});
 
@@ -243,175 +243,164 @@ coverLetterRouter.patch("/:id", async (req: Request, res: Response) => {
   }
 });
 
-coverLetterRouter.get(
-  "/:id/render-preview",
-  async (req: Request, res: Response) => {
-    try {
-      const archive = await repo.getCoverLetterDocumentArchive(req.params.id);
-      const document = await repo.getCoverLetterDocumentById(req.params.id);
-      if (!document || !archive) {
-        return fail(res, notFound("Cover-letter document not found."));
-      }
-
-      const tex = renderTemplate(
-        document.templatedTex,
-        document.defaultFieldValues,
-      );
-      const result = await runTectonic({
-        renderedTex: tex,
-        archive: new Uint8Array(archive),
-      });
-
-      res.setHeader("Content-Type", "application/pdf");
-      res.setHeader(
-        "Content-Disposition",
-        `inline; filename="${document.name}.pdf"`,
-      );
-      res.send(Buffer.from(result.pdf));
-    } catch (error) {
-      handleError(res, error);
+coverLetterRouter.get("/:id/render-preview", async (req, res) => {
+  try {
+    const archive = await repo.getCoverLetterDocumentArchive(req.params.id);
+    const document = await repo.getCoverLetterDocumentById(req.params.id);
+    if (!document || !archive) {
+      return fail(res, notFound("Cover-letter document not found."));
     }
-  },
-);
 
-coverLetterRouter.get(
-  "/:id/render-original-preview",
-  async (req: Request, res: Response) => {
-    try {
-      const archive = await repo.getCoverLetterDocumentArchive(req.params.id);
-      const document = await repo.getCoverLetterDocumentById(req.params.id);
-      if (!document || !archive) {
-        return fail(res, notFound("Cover-letter document not found."));
-      }
+    const tex = renderTemplate(
+      document.templatedTex,
+      document.defaultFieldValues,
+    );
+    const result = await runTectonic({
+      renderedTex: tex,
+      archive: new Uint8Array(archive),
+    });
 
-      const result = await runTectonic({
-        renderedTex: document.flattenedTex,
-        archive: new Uint8Array(archive),
-      });
+    res.setHeader("Content-Type", "application/pdf");
+    res.setHeader(
+      "Content-Disposition",
+      `inline; filename="${document.name}.pdf"`,
+    );
+    res.send(Buffer.from(result.pdf));
+  } catch (error) {
+    handleError(res, error);
+  }
+});
 
-      res.setHeader("Content-Type", "application/pdf");
-      res.setHeader(
-        "Content-Disposition",
-        `inline; filename="${document.name}-original.pdf"`,
-      );
-      res.send(Buffer.from(result.pdf));
-    } catch (error) {
-      handleError(res, error);
+coverLetterRouter.get("/:id/render-original-preview", async (req, res) => {
+  try {
+    const archive = await repo.getCoverLetterDocumentArchive(req.params.id);
+    const document = await repo.getCoverLetterDocumentById(req.params.id);
+    if (!document || !archive) {
+      return fail(res, notFound("Cover-letter document not found."));
     }
-  },
-);
+
+    const result = await runTectonic({
+      renderedTex: document.flattenedTex,
+      archive: new Uint8Array(archive),
+    });
+
+    res.setHeader("Content-Type", "application/pdf");
+    res.setHeader(
+      "Content-Disposition",
+      `inline; filename="${document.name}-original.pdf"`,
+    );
+    res.send(Buffer.from(result.pdf));
+  } catch (error) {
+    handleError(res, error);
+  }
+});
 
 /**
  * Re-runs the gated pipeline against the existing archive. Same accept/
  * reject semantics as upload — returns 502 with the per-attempt log on
  * failure rather than mutating the document.
  */
-coverLetterRouter.post(
-  "/:id/re-extract-template",
-  async (req: Request, res: Response) => {
-    try {
-      const settings = await getEffectiveSettings();
-      const archive = await repo.getCoverLetterDocumentArchive(req.params.id);
-      if (!archive) {
-        return fail(res, notFound("Cover-letter document not found."));
-      }
-      const existing = await repo.getCoverLetterDocumentById(req.params.id);
-      if (!existing) {
-        return fail(res, notFound("Cover-letter document not found."));
-      }
+coverLetterRouter.post("/:id/re-extract-template", async (req, res) => {
+  try {
+    const settings = await getEffectiveSettings();
+    const archive = await repo.getCoverLetterDocumentArchive(req.params.id);
+    if (!archive) {
+      return fail(res, notFound("Cover-letter document not found."));
+    }
+    const existing = await repo.getCoverLetterDocumentById(req.params.id);
+    if (!existing) {
+      return fail(res, notFound("Cover-letter document not found."));
+    }
 
-      const body =
-        typeof req.body === "object" && req.body !== null
-          ? (req.body as Record<string, unknown>)
-          : {};
-      const maxRetriesRaw = body.maxRetries;
-      const maxRetries =
-        typeof maxRetriesRaw === "number" ? maxRetriesRaw : undefined;
+    const body =
+      typeof req.body === "object" && req.body !== null
+        ? (req.body as Record<string, unknown>)
+        : {};
+    const maxRetriesRaw = body.maxRetries;
+    const maxRetries =
+      typeof maxRetriesRaw === "number" ? maxRetriesRaw : undefined;
 
-      let effectivePrompt = existing.extractionPrompt;
-      if (typeof body.extractionPrompt === "string") {
-        const incoming = body.extractionPrompt;
-        const max = settings.maxExtractionPromptChars.value;
-        if (incoming.length > max) {
-          return fail(
-            res,
-            exceedsCharCap("extractionPrompt", incoming.length, max),
-          );
-        }
-        effectivePrompt = incoming;
-        await repo.updateCoverLetterDocument(req.params.id, {
-          extractionPrompt: incoming,
-        });
-      }
-
-      const result = await runCoverLetterUploadPipeline({
-        archive: new Uint8Array(archive),
-        filename: existing.name,
-        maxRetries,
-        extractionPrompt: effectivePrompt || undefined,
-        maxExpandedBytes: settings.maxExpandedLatexBytes.value,
-      });
-
-      if (!result.ok) {
-        logger.warn("Cover-letter re-extract-template rejected", {
-          coverLetterDocumentId: req.params.id,
-          stage: result.stage,
-          attempts: result.attempts?.length ?? 0,
-        });
-        const status = result.stage === "flatten" ? 400 : 502;
+    let effectivePrompt = existing.extractionPrompt;
+    if (typeof body.extractionPrompt === "string") {
+      const incoming = body.extractionPrompt;
+      const max = settings.maxExtractionPromptChars.value;
+      if (incoming.length > max) {
         return fail(
           res,
-          new AppError({
-            status,
-            code:
-              result.stage === "flatten"
-                ? "INVALID_REQUEST"
-                : result.stage === "compile-original"
-                  ? "UNPROCESSABLE_ENTITY"
-                  : "UPSTREAM_ERROR",
-            message: result.message,
-            details: {
-              stage: result.stage,
-              ...(result.flattenCode
-                ? { flattenCode: result.flattenCode }
-                : {}),
-              ...(result.originalCompileStderr
-                ? {
-                    originalCompileStderr:
-                      result.originalCompileStderr.slice(-2000),
-                  }
-                : {}),
-              ...(result.attempts ? { attempts: result.attempts } : {}),
-            },
-          }),
+          exceedsCharCap("extractionPrompt", incoming.length, max),
         );
       }
-
-      const updated = await repo.updateCoverLetterDocument(req.params.id, {
-        flattenedTex: result.flattenedTex,
-        fields: result.fields,
-        templatedTex: result.templatedTex,
-        defaultFieldValues: result.defaultFieldValues,
-        lastCompileStderr: result.compileStderr,
-        compileAttempts: result.compileAttempts,
+      effectivePrompt = incoming;
+      await repo.updateCoverLetterDocument(req.params.id, {
+        extractionPrompt: incoming,
       });
-      if (!updated) {
-        return fail(res, notFound("Cover-letter document not found."));
-      }
-
-      logger.info("Cover-letter document re-extracted", {
-        coverLetterDocumentId: req.params.id,
-        fieldCount: result.fields.length,
-        compileAttempts: result.compileAttempts,
-      });
-      ok(res, { coverLetter: updated, attempts: result.attempts });
-    } catch (error) {
-      handleError(res, error);
     }
-  },
-);
 
-coverLetterRouter.delete("/:id", async (req: Request, res: Response) => {
+    const result = await runCoverLetterUploadPipeline({
+      archive: new Uint8Array(archive),
+      filename: existing.name,
+      maxRetries,
+      extractionPrompt: effectivePrompt || undefined,
+      maxExpandedBytes: settings.maxExpandedLatexBytes.value,
+    });
+
+    if (!result.ok) {
+      logger.warn("Cover-letter re-extract-template rejected", {
+        coverLetterDocumentId: req.params.id,
+        stage: result.stage,
+        attempts: result.attempts?.length ?? 0,
+      });
+      const status = result.stage === "flatten" ? 400 : 502;
+      return fail(
+        res,
+        new AppError({
+          status,
+          code:
+            result.stage === "flatten"
+              ? "INVALID_REQUEST"
+              : result.stage === "compile-original"
+                ? "UNPROCESSABLE_ENTITY"
+                : "UPSTREAM_ERROR",
+          message: result.message,
+          details: {
+            stage: result.stage,
+            ...(result.flattenCode ? { flattenCode: result.flattenCode } : {}),
+            ...(result.originalCompileStderr
+              ? {
+                  originalCompileStderr:
+                    result.originalCompileStderr.slice(-2000),
+                }
+              : {}),
+            ...(result.attempts ? { attempts: result.attempts } : {}),
+          },
+        }),
+      );
+    }
+
+    const updated = await repo.updateCoverLetterDocument(req.params.id, {
+      flattenedTex: result.flattenedTex,
+      fields: result.fields,
+      templatedTex: result.templatedTex,
+      defaultFieldValues: result.defaultFieldValues,
+      lastCompileStderr: result.compileStderr,
+      compileAttempts: result.compileAttempts,
+    });
+    if (!updated) {
+      return fail(res, notFound("Cover-letter document not found."));
+    }
+
+    logger.info("Cover-letter document re-extracted", {
+      coverLetterDocumentId: req.params.id,
+      fieldCount: result.fields.length,
+      compileAttempts: result.compileAttempts,
+    });
+    ok(res, { coverLetter: updated, attempts: result.attempts });
+  } catch (error) {
+    handleError(res, error);
+  }
+});
+
+coverLetterRouter.delete("/:id", async (req, res) => {
   try {
     const removed = await repo.deleteCoverLetterDocument(req.params.id);
     if (removed === 0) {

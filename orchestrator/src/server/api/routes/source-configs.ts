@@ -99,20 +99,17 @@ sourceConfigsRouter.get("/", async (_req: Request, res: Response) => {
   }
 });
 
-sourceConfigsRouter.put(
-  "/:extractorId",
-  async (req: Request, res: Response) => {
-    try {
-      const { extractorId } = req.params;
-      const registry = await getExtractorRegistry();
-      if (!registry.manifests.has(extractorId)) {
-        return fail(res, notFound(`Unknown extractor: ${extractorId}`));
-      }
-      const patch = upsertSchema.parse(req.body ?? {});
-      const updated = await repo.upsertSourceConfig(extractorId, patch);
-      ok(res, updated);
-    } catch (error) {
-      fail(res, toAppError(error));
+sourceConfigsRouter.put("/:extractorId", async (req, res) => {
+  try {
+    const { extractorId } = req.params;
+    const registry = await getExtractorRegistry();
+    if (!registry.manifests.has(extractorId)) {
+      return fail(res, notFound(`Unknown extractor: ${extractorId}`));
     }
-  },
-);
+    const patch = upsertSchema.parse(req.body ?? {});
+    const updated = await repo.upsertSourceConfig(extractorId, patch);
+    ok(res, updated);
+  } catch (error) {
+    fail(res, toAppError(error));
+  }
+});

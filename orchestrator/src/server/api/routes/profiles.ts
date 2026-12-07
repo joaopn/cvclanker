@@ -112,7 +112,7 @@ profilesRouter.post("/source-pins", async (req: Request, res: Response) => {
   }
 });
 
-profilesRouter.put("/:id", async (req: Request, res: Response) => {
+profilesRouter.put("/:id", async (req, res) => {
   try {
     const { id } = req.params;
     const patch = updateSchema.parse(req.body ?? {});
@@ -126,7 +126,7 @@ profilesRouter.put("/:id", async (req: Request, res: Response) => {
   }
 });
 
-profilesRouter.delete("/:id", async (req: Request, res: Response) => {
+profilesRouter.delete("/:id", async (req, res) => {
   try {
     const { id } = req.params;
     const result = await profilesService.deleteProfileById(id);
@@ -147,7 +147,7 @@ profilesRouter.delete("/:id", async (req: Request, res: Response) => {
   }
 });
 
-profilesRouter.post("/:id/set-default", async (req: Request, res: Response) => {
+profilesRouter.post("/:id/set-default", async (req, res) => {
   try {
     const { id } = req.params;
     const profile = await profilesService.setDefaultProfile(id);
@@ -160,7 +160,7 @@ profilesRouter.post("/:id/set-default", async (req: Request, res: Response) => {
   }
 });
 
-profilesRouter.post("/:id/duplicate", async (req: Request, res: Response) => {
+profilesRouter.post("/:id/duplicate", async (req, res) => {
   try {
     const { id } = req.params;
     const duplicated = await profilesService.duplicateProfile(id);

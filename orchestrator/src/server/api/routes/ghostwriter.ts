@@ -32,7 +32,7 @@ const editMessageSchema = z.object({
   stream: z.boolean().optional(),
 });
 
-function getJobId(req: Request): string {
+function getJobId(req: Request<{ id: string }>): string {
   const jobId = req.params.id;
   if (!jobId) {
     throw badRequest("Missing job id");
@@ -42,7 +42,7 @@ function getJobId(req: Request): string {
 
 ghostwriterRouter.get(
   "/messages",
-  asyncRoute(async (req, res) => {
+  asyncRoute(async (req: Request<{ id: string }>, res) => {
     const jobId = getJobId(req);
     const parsed = listMessagesQuerySchema.safeParse(req.query);
     if (!parsed.success) {
@@ -65,7 +65,7 @@ ghostwriterRouter.get(
 
 ghostwriterRouter.post(
   "/messages",
-  asyncRoute(async (req, res) => {
+  asyncRoute(async (req: Request<{ id: string }>, res) => {
     const jobId = getJobId(req);
 
     const parsed = sendMessageSchema.safeParse(req.body);
@@ -156,7 +156,7 @@ ghostwriterRouter.post(
 
 ghostwriterRouter.post(
   "/runs/:runId/cancel",
-  asyncRoute(async (req, res) => {
+  asyncRoute(async (req: Request<{ id: string; runId: string }>, res) => {
     const jobId = getJobId(req);
     const runId = req.params.runId;
     if (!runId) {
@@ -176,98 +176,100 @@ ghostwriterRouter.post(
 
 ghostwriterRouter.post(
   "/messages/:assistantMessageId/regenerate",
-  asyncRoute(async (req, res) => {
-    const jobId = getJobId(req);
-    const assistantMessageId = req.params.assistantMessageId;
-    if (!assistantMessageId) {
-      return fail(res, badRequest("Missing message id"));
-    }
-
-    const parsed = regenerateSchema.safeParse(req.body ?? {});
-    if (!parsed.success) {
-      return fail(
-        res,
-        badRequest(parsed.error.message, parsed.error.flatten()),
-      );
-    }
-
-    await runWithRequestContext({ jobId }, async () => {
-      if (parsed.data.stream) {
-        setupSse(res, {
-          cacheControl: "no-cache, no-transform",
-          flushHeaders: true,
-        });
-
-        try {
-          await ghostwriterService.regenerateMessageForJob({
-            jobId,
-            assistantMessageId,
-            stream: {
-              onReady: ({ runId, threadId, messageId, requestId }) =>
-                writeSseData(res, {
-                  type: "ready",
-                  runId,
-                  threadId,
-                  messageId,
-                  requestId,
-                }),
-              onDelta: ({ runId, messageId, delta }) =>
-                writeSseData(res, {
-                  type: "delta",
-                  runId,
-                  messageId,
-                  delta,
-                }),
-              onCompleted: ({ runId, message }) =>
-                writeSseData(res, {
-                  type: "completed",
-                  runId,
-                  message,
-                }),
-              onCancelled: ({ runId, message }) =>
-                writeSseData(res, {
-                  type: "cancelled",
-                  runId,
-                  message,
-                }),
-              onError: ({ runId, code, message, requestId }) =>
-                writeSseData(res, {
-                  type: "error",
-                  runId,
-                  code,
-                  message,
-                  requestId,
-                }),
-            },
-          });
-        } catch (error) {
-          const appError = toAppError(error);
-          writeSseData(res, {
-            type: "error",
-            code: appError.code,
-            message: appError.message,
-            requestId: res.getHeader("x-request-id") || "unknown",
-          });
-        } finally {
-          res.end();
-        }
-
-        return;
+  asyncRoute(
+    async (req: Request<{ id: string; assistantMessageId: string }>, res) => {
+      const jobId = getJobId(req);
+      const assistantMessageId = req.params.assistantMessageId;
+      if (!assistantMessageId) {
+        return fail(res, badRequest("Missing message id"));
       }
 
-      const result = await ghostwriterService.regenerateMessageForJob({
-        jobId,
-        assistantMessageId,
-      });
+      const parsed = regenerateSchema.safeParse(req.body ?? {});
+      if (!parsed.success) {
+        return fail(
+          res,
+          badRequest(parsed.error.message, parsed.error.flatten()),
+        );
+      }
 
-      ok(res, result);
-    });
-  }),
+      await runWithRequestContext({ jobId }, async () => {
+        if (parsed.data.stream) {
+          setupSse(res, {
+            cacheControl: "no-cache, no-transform",
+            flushHeaders: true,
+          });
+
+          try {
+            await ghostwriterService.regenerateMessageForJob({
+              jobId,
+              assistantMessageId,
+              stream: {
+                onReady: ({ runId, threadId, messageId, requestId }) =>
+                  writeSseData(res, {
+                    type: "ready",
+                    runId,
+                    threadId,
+                    messageId,
+                    requestId,
+                  }),
+                onDelta: ({ runId, messageId, delta }) =>
+                  writeSseData(res, {
+                    type: "delta",
+                    runId,
+                    messageId,
+                    delta,
+                  }),
+                onCompleted: ({ runId, message }) =>
+                  writeSseData(res, {
+                    type: "completed",
+                    runId,
+                    message,
+                  }),
+                onCancelled: ({ runId, message }) =>
+                  writeSseData(res, {
+                    type: "cancelled",
+                    runId,
+                    message,
+                  }),
+                onError: ({ runId, code, message, requestId }) =>
+                  writeSseData(res, {
+                    type: "error",
+                    runId,
+                    code,
+                    message,
+                    requestId,
+                  }),
+              },
+            });
+          } catch (error) {
+            const appError = toAppError(error);
+            writeSseData(res, {
+              type: "error",
+              code: appError.code,
+              message: appError.message,
+              requestId: res.getHeader("x-request-id") || "unknown",
+            });
+          } finally {
+            res.end();
+          }
+
+          return;
+        }
+
+        const result = await ghostwriterService.regenerateMessageForJob({
+          jobId,
+          assistantMessageId,
+        });
+
+        ok(res, result);
+      });
+    },
+  ),
 );
 
 ghostwriterRouter.post(
   "/messages/:messageId/edit",
-  asyncRoute(async (req, res) => {
+  asyncRoute(async (req: Request<{ id: string; messageId: string }>, res) => {
     const jobId = getJobId(req);
     const messageId = req.params.messageId;
     if (!messageId) {
@@ -364,7 +366,7 @@ ghostwriterRouter.post(
 
 ghostwriterRouter.post(
   "/messages/:messageId/switch-branch",
-  asyncRoute(async (req, res) => {
+  asyncRoute(async (req: Request<{ id: string; messageId: string }>, res) => {
     const jobId = getJobId(req);
     const messageId = req.params.messageId;
     if (!messageId) {
@@ -384,7 +386,7 @@ ghostwriterRouter.post(
 
 ghostwriterRouter.post(
   "/reset",
-  asyncRoute(async (req, res) => {
+  asyncRoute(async (req: Request<{ id: string }>, res) => {
     const jobId = getJobId(req);
 
     await runWithRequestContext({ jobId }, async () => {
@@ -399,7 +401,7 @@ ghostwriterRouter.post(
 
 ghostwriterRouter.post(
   "/messages/:messageId/accept-edit",
-  asyncRoute(async (req, res) => {
+  asyncRoute(async (req: Request<{ id: string; messageId: string }>, res) => {
     const jobId = getJobId(req);
     const messageId = req.params.messageId;
     if (!messageId) {
@@ -418,7 +420,7 @@ ghostwriterRouter.post(
 
 ghostwriterRouter.post(
   "/messages/:messageId/reject-edit",
-  asyncRoute(async (req, res) => {
+  asyncRoute(async (req: Request<{ id: string; messageId: string }>, res) => {
     const jobId = getJobId(req);
     const messageId = req.params.messageId;
     if (!messageId) {
@@ -437,7 +439,7 @@ ghostwriterRouter.post(
 
 ghostwriterRouter.get(
   "/threads",
-  asyncRoute(async (req, res) => {
+  asyncRoute(async (req: Request<{ id: string }>, res) => {
     const jobId = getJobId(req);
 
     await runWithRequestContext({ jobId }, async () => {
@@ -449,7 +451,7 @@ ghostwriterRouter.get(
 
 ghostwriterRouter.post(
   "/threads",
-  asyncRoute(async (req, res) => {
+  asyncRoute(async (req: Request<{ id: string }>, res) => {
     const jobId = getJobId(req);
     const parsed = createThreadSchema.safeParse(req.body);
     if (!parsed.success) {
@@ -471,7 +473,7 @@ ghostwriterRouter.post(
 
 ghostwriterRouter.get(
   "/threads/:threadId/messages",
-  asyncRoute(async (req, res) => {
+  asyncRoute(async (req: Request<{ id: string; threadId: string }>, res) => {
     const jobId = getJobId(req);
     const threadId = req.params.threadId;
     if (!threadId) {
@@ -500,7 +502,7 @@ ghostwriterRouter.get(
 
 ghostwriterRouter.post(
   "/threads/:threadId/messages",
-  asyncRoute(async (req, res) => {
+  asyncRoute(async (req: Request<{ id: string; threadId: string }>, res) => {
     const jobId = getJobId(req);
     const threadId = req.params.threadId;
     if (!threadId) {
@@ -597,118 +599,132 @@ ghostwriterRouter.post(
 
 ghostwriterRouter.post(
   "/threads/:threadId/runs/:runId/cancel",
-  asyncRoute(async (req, res) => {
-    const jobId = getJobId(req);
-    const threadId = req.params.threadId;
-    const runId = req.params.runId;
+  asyncRoute(
+    async (
+      req: Request<{ id: string; threadId: string; runId: string }>,
+      res,
+    ) => {
+      const jobId = getJobId(req);
+      const threadId = req.params.threadId;
+      const runId = req.params.runId;
 
-    if (!threadId || !runId) {
-      return fail(res, badRequest("Missing thread id or run id"));
-    }
+      if (!threadId || !runId) {
+        return fail(res, badRequest("Missing thread id or run id"));
+      }
 
-    await runWithRequestContext({ jobId }, async () => {
-      const result = await ghostwriterService.cancelRun({
-        jobId,
-        threadId,
-        runId,
+      await runWithRequestContext({ jobId }, async () => {
+        const result = await ghostwriterService.cancelRun({
+          jobId,
+          threadId,
+          runId,
+        });
+
+        ok(res, result);
       });
-
-      ok(res, result);
-    });
-  }),
+    },
+  ),
 );
 
 ghostwriterRouter.post(
   "/threads/:threadId/messages/:assistantMessageId/regenerate",
-  asyncRoute(async (req, res) => {
-    const jobId = getJobId(req);
-    const threadId = req.params.threadId;
-    const assistantMessageId = req.params.assistantMessageId;
+  asyncRoute(
+    async (
+      req: Request<{
+        id: string;
+        threadId: string;
+        assistantMessageId: string;
+      }>,
+      res,
+    ) => {
+      const jobId = getJobId(req);
+      const threadId = req.params.threadId;
+      const assistantMessageId = req.params.assistantMessageId;
 
-    if (!threadId || !assistantMessageId) {
-      return fail(res, badRequest("Missing thread id or message id"));
-    }
-
-    const parsed = regenerateSchema.safeParse(req.body ?? {});
-    if (!parsed.success) {
-      return fail(
-        res,
-        badRequest(parsed.error.message, parsed.error.flatten()),
-      );
-    }
-
-    await runWithRequestContext({ jobId }, async () => {
-      if (parsed.data.stream) {
-        setupSse(res, {
-          cacheControl: "no-cache, no-transform",
-          flushHeaders: true,
-        });
-
-        try {
-          await ghostwriterService.regenerateMessage({
-            jobId,
-            threadId,
-            assistantMessageId,
-            stream: {
-              onReady: ({ runId, messageId, requestId }) =>
-                writeSseData(res, {
-                  type: "ready",
-                  runId,
-                  threadId,
-                  messageId,
-                  requestId,
-                }),
-              onDelta: ({ runId, messageId, delta }) =>
-                writeSseData(res, {
-                  type: "delta",
-                  runId,
-                  messageId,
-                  delta,
-                }),
-              onCompleted: ({ runId, message }) =>
-                writeSseData(res, {
-                  type: "completed",
-                  runId,
-                  message,
-                }),
-              onCancelled: ({ runId, message }) =>
-                writeSseData(res, {
-                  type: "cancelled",
-                  runId,
-                  message,
-                }),
-              onError: ({ runId, code, message, requestId }) =>
-                writeSseData(res, {
-                  type: "error",
-                  runId,
-                  code,
-                  message,
-                  requestId,
-                }),
-            },
-          });
-        } catch (error) {
-          const appError = toAppError(error);
-          writeSseData(res, {
-            type: "error",
-            code: appError.code,
-            message: appError.message,
-            requestId: res.getHeader("x-request-id") || "unknown",
-          });
-        } finally {
-          res.end();
-        }
-
-        return;
+      if (!threadId || !assistantMessageId) {
+        return fail(res, badRequest("Missing thread id or message id"));
       }
 
-      const result = await ghostwriterService.regenerateMessage({
-        jobId,
-        threadId,
-        assistantMessageId,
-      });
+      const parsed = regenerateSchema.safeParse(req.body ?? {});
+      if (!parsed.success) {
+        return fail(
+          res,
+          badRequest(parsed.error.message, parsed.error.flatten()),
+        );
+      }
 
-      ok(res, result);
-    });
-  }),
+      await runWithRequestContext({ jobId }, async () => {
+        if (parsed.data.stream) {
+          setupSse(res, {
+            cacheControl: "no-cache, no-transform",
+            flushHeaders: true,
+          });
+
+          try {
+            await ghostwriterService.regenerateMessage({
+              jobId,
+              threadId,
+              assistantMessageId,
+              stream: {
+                onReady: ({ runId, messageId, requestId }) =>
+                  writeSseData(res, {
+                    type: "ready",
+                    runId,
+                    threadId,
+                    messageId,
+                    requestId,
+                  }),
+                onDelta: ({ runId, messageId, delta }) =>
+                  writeSseData(res, {
+                    type: "delta",
+                    runId,
+                    messageId,
+                    delta,
+                  }),
+                onCompleted: ({ runId, message }) =>
+                  writeSseData(res, {
+                    type: "completed",
+                    runId,
+                    message,
+                  }),
+                onCancelled: ({ runId, message }) =>
+                  writeSseData(res, {
+                    type: "cancelled",
+                    runId,
+                    message,
+                  }),
+                onError: ({ runId, code, message, requestId }) =>
+                  writeSseData(res, {
+                    type: "error",
+                    runId,
+                    code,
+                    message,
+                    requestId,
+                  }),
+              },
+            });
+          } catch (error) {
+            const appError = toAppError(error);
+            writeSseData(res, {
+              type: "error",
+              code: appError.code,
+              message: appError.message,
+              requestId: res.getHeader("x-request-id") || "unknown",
+            });
+          } finally {
+            res.end();
+          }
+
+          return;
+        }
+
+        const result = await ghostwriterService.regenerateMessage({
+          jobId,
+          threadId,
+          assistantMessageId,
+        });
+
+        ok(res, result);
+      });
+    },
+  ),
 );

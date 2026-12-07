@@ -97,6 +97,11 @@ export function createApp() {
   // overhead — 16 MB leaves comfortable headroom while still bounding
   // memory.
   app.use(express.json({ limit: "16mb" }));
+  // Express 5 leaves req.body undefined without a JSON body; Express 4 set {}.
+  app.use((req, _res, next) => {
+    if (req.body === undefined) req.body = {};
+    next();
+  });
 
   // Logging middleware
   app.use((req, res, next) => {
@@ -141,7 +146,7 @@ export function createApp() {
     // SPA fallback
     const indexPath = join(clientDir, "index.html");
     let cachedIndexHtml: string | null = null;
-    app.get("*", async (req, res) => {
+    app.get("/{*splat}", async (req, res) => {
       if (!req.accepts("html")) {
         res.status(404).end();
         return;

@@ -461,7 +461,7 @@ cvRouter.get(
   },
 );
 
-cvRouter.get("/:id", async (req: Request, res: Response) => {
+cvRouter.get("/:id", async (req, res) => {
   try {
     const document = await cvRepo.getCvDocumentById(req.params.id);
     if (!document) return fail(res, notFound("CV document not found."));
@@ -471,7 +471,7 @@ cvRouter.get("/:id", async (req: Request, res: Response) => {
   }
 });
 
-cvRouter.patch("/:id", async (req: Request, res: Response) => {
+cvRouter.patch("/:id", async (req, res) => {
   try {
     const input = updateCvSchema.parse(req.body ?? {});
     const settings = await getEffectiveSettings();
@@ -508,7 +508,7 @@ cvRouter.patch("/:id", async (req: Request, res: Response) => {
   }
 });
 
-cvRouter.get("/:id/render-preview", async (req: Request, res: Response) => {
+cvRouter.get("/:id/render-preview", async (req, res) => {
   try {
     const settings = await getEffectiveSettings();
     const archive = await cvRepo.getCvDocumentArchive(req.params.id);
@@ -582,7 +582,7 @@ cvRouter.get("/:id/render-preview", async (req: Request, res: Response) => {
  * have; there is no content-equivalence check, since changing the output
  * is the point.
  */
-cvRouter.put("/:id/template", async (req: Request, res: Response) => {
+cvRouter.put("/:id/template", async (req, res) => {
   try {
     const { templatedTex } = updateTemplateSchema.parse(req.body ?? {});
     const settings = await getEffectiveSettings();
@@ -720,55 +720,52 @@ cvRouter.put("/:id/template", async (req: Request, res: Response) => {
  * .docx converted (Word), the stored bundle rendered (HTML — the upload as
  * checked and cleaned).
  */
-cvRouter.get(
-  "/:id/render-original-preview",
-  async (req: Request, res: Response) => {
-    try {
-      const settings = await getEffectiveSettings();
-      const archive = await cvRepo.getCvDocumentArchive(req.params.id);
-      const document = await cvRepo.getCvDocumentById(req.params.id);
-      if (!document || !archive) {
-        return fail(res, notFound("CV document not found."));
-      }
-
-      let pdf: Uint8Array;
-      const format = resolveCvSourceFormat(settings);
-      switch (format) {
-        case "latex": {
-          const result = await runTectonic({
-            renderedTex: document.flattenedTex,
-            archive: new Uint8Array(archive),
-          });
-          pdf = result.pdf;
-          break;
-        }
-        case "docx":
-          pdf = await convertDocxToPdf({ docx: new Uint8Array(archive) });
-          break;
-        case "html": {
-          const bundle = openStoredHtmlCvBundle(new Uint8Array(archive));
-          pdf = await renderHtmlToPdf({
-            files: bundle.files,
-            entry: bundle.entry,
-          });
-          break;
-        }
-        default:
-          format satisfies never;
-          return fail(res, unknownFormat());
-      }
-
-      res.setHeader("Content-Type", "application/pdf");
-      res.setHeader(
-        "Content-Disposition",
-        `inline; filename="${document.name}-original.pdf"`,
-      );
-      res.send(Buffer.from(pdf));
-    } catch (error) {
-      handleCvError(res, error);
+cvRouter.get("/:id/render-original-preview", async (req, res) => {
+  try {
+    const settings = await getEffectiveSettings();
+    const archive = await cvRepo.getCvDocumentArchive(req.params.id);
+    const document = await cvRepo.getCvDocumentById(req.params.id);
+    if (!document || !archive) {
+      return fail(res, notFound("CV document not found."));
     }
-  },
-);
+
+    let pdf: Uint8Array;
+    const format = resolveCvSourceFormat(settings);
+    switch (format) {
+      case "latex": {
+        const result = await runTectonic({
+          renderedTex: document.flattenedTex,
+          archive: new Uint8Array(archive),
+        });
+        pdf = result.pdf;
+        break;
+      }
+      case "docx":
+        pdf = await convertDocxToPdf({ docx: new Uint8Array(archive) });
+        break;
+      case "html": {
+        const bundle = openStoredHtmlCvBundle(new Uint8Array(archive));
+        pdf = await renderHtmlToPdf({
+          files: bundle.files,
+          entry: bundle.entry,
+        });
+        break;
+      }
+      default:
+        format satisfies never;
+        return fail(res, unknownFormat());
+    }
+
+    res.setHeader("Content-Type", "application/pdf");
+    res.setHeader(
+      "Content-Disposition",
+      `inline; filename="${document.name}-original.pdf"`,
+    );
+    res.send(Buffer.from(pdf));
+  } catch (error) {
+    handleCvError(res, error);
+  }
+});
 
 /**
  * 5e re-extract: re-runs the templated upload pipeline against the
@@ -776,120 +773,117 @@ cvRouter.get(
  * returns 502 with the per-attempt log on failure rather than mutating
  * the document.
  */
-cvRouter.post(
-  "/:id/re-extract-template",
-  async (req: Request, res: Response) => {
-    try {
-      const settings = await getEffectiveSettings();
-      const archive = await cvRepo.getCvDocumentArchive(req.params.id);
-      if (!archive) return fail(res, notFound("CV document not found."));
-      const existing = await cvRepo.getCvDocumentById(req.params.id);
-      if (!existing) return fail(res, notFound("CV document not found."));
+cvRouter.post("/:id/re-extract-template", async (req, res) => {
+  try {
+    const settings = await getEffectiveSettings();
+    const archive = await cvRepo.getCvDocumentArchive(req.params.id);
+    if (!archive) return fail(res, notFound("CV document not found."));
+    const existing = await cvRepo.getCvDocumentById(req.params.id);
+    if (!existing) return fail(res, notFound("CV document not found."));
 
-      const body =
-        typeof req.body === "object" && req.body !== null
-          ? (req.body as Record<string, unknown>)
-          : {};
-      const maxRetriesRaw = body.maxRetries;
-      const maxRetries =
-        typeof maxRetriesRaw === "number" ? maxRetriesRaw : undefined;
+    const body =
+      typeof req.body === "object" && req.body !== null
+        ? (req.body as Record<string, unknown>)
+        : {};
+    const maxRetriesRaw = body.maxRetries;
+    const maxRetries =
+      typeof maxRetriesRaw === "number" ? maxRetriesRaw : undefined;
 
-      // 5e.3a: a re-extract may carry a fresh per-CV prompt. Persist it
-      // BEFORE running the pipeline so a failed re-extract still saves
-      // the user's edited prompt (next attempt sees the new text).
-      let effectivePrompt = existing.extractionPrompt;
-      if (typeof body.extractionPrompt === "string") {
-        const incoming = body.extractionPrompt;
-        const max = settings.maxExtractionPromptChars.value;
-        if (incoming.length > max) {
-          return fail(
-            res,
-            exceedsCharCap("extractionPrompt", incoming.length, max),
-          );
-        }
-        effectivePrompt = incoming;
-        await cvRepo.updateCvDocument(req.params.id, {
-          extractionPrompt: incoming,
-        });
+    // 5e.3a: a re-extract may carry a fresh per-CV prompt. Persist it
+    // BEFORE running the pipeline so a failed re-extract still saves
+    // the user's edited prompt (next attempt sees the new text).
+    let effectivePrompt = existing.extractionPrompt;
+    if (typeof body.extractionPrompt === "string") {
+      const incoming = body.extractionPrompt;
+      const max = settings.maxExtractionPromptChars.value;
+      if (incoming.length > max) {
+        return fail(
+          res,
+          exceedsCharCap("extractionPrompt", incoming.length, max),
+        );
       }
-
-      // No sniff here: the stored archive passed the F5 gate at upload,
-      // so the setting alone dispatches.
-      const format = resolveCvSourceFormat(settings);
-      let result: UploadPipelineResult;
-      // HTML stores the bundle as this build cleans and packs it (the same
-      // bytes, unless the clean-up or the packing has changed since upload);
-      // the other formats keep their archive.
-      let storedArchive: Uint8Array | undefined;
-      switch (format) {
-        case "latex":
-          result = await runUploadPipeline({
-            archive: new Uint8Array(archive),
-            filename: existing.name,
-            maxRetries,
-            extractionPrompt: effectivePrompt || undefined,
-            maxExpandedBytes: settings.maxExpandedLatexBytes.value,
-          });
-          break;
-        case "docx":
-          result = await runDocxUploadPipeline({
-            archive: new Uint8Array(archive),
-            maxRetries,
-            extractionPrompt: effectivePrompt || undefined,
-            maxExpandedBytes: settings.maxExpandedLatexBytes.value,
-          });
-          break;
-        case "html": {
-          const html = await runHtmlUploadPipeline({
-            archive: new Uint8Array(archive),
-            maxRetries,
-            extractionPrompt: effectivePrompt || undefined,
-            maxExpandedBytes: settings.maxExpandedLatexBytes.value,
-            stored: true,
-          });
-          if (html.ok) storedArchive = html.originalArchive;
-          result = html;
-          break;
-        }
-        default:
-          format satisfies never;
-          return fail(res, unknownFormat());
-      }
-
-      if (!result.ok) {
-        logger.warn("CV re-extract-template rejected", {
-          cvDocumentId: req.params.id,
-          stage: result.stage,
-          attempts: result.attempts?.length ?? 0,
-        });
-        return fail(res, uploadFailureError(result));
-      }
-
-      // Preserve the user's existing personalBrief — re-extract recovers
-      // template/fields, but the brief is user-editable scratch and gets
-      // its own regenerate-brief endpoint.
-      const updated = await cvRepo.updateCvDocument(req.params.id, {
-        ...(storedArchive ? { originalArchive: storedArchive } : {}),
-        flattenedTex: result.flattenedTex,
-        fields: result.fields,
-        templatedTex: result.templatedTex,
-        defaultFieldValues: result.defaultFieldValues,
-        lastCompileStderr: result.compileStderr,
-        compileAttempts: result.compileAttempts,
+      effectivePrompt = incoming;
+      await cvRepo.updateCvDocument(req.params.id, {
+        extractionPrompt: incoming,
       });
-      if (!updated) return fail(res, notFound("CV document not found."));
-
-      logger.info("CV document re-extracted via template pipeline", {
-        cvDocumentId: req.params.id,
-        fieldCount: result.fields.length,
-        compileAttempts: result.compileAttempts,
-      });
-      ok(res, { cv: updated, attempts: result.attempts });
-    } catch (error) {
-      handleCvError(res, error);
     }
-  },
-);
+
+    // No sniff here: the stored archive passed the F5 gate at upload,
+    // so the setting alone dispatches.
+    const format = resolveCvSourceFormat(settings);
+    let result: UploadPipelineResult;
+    // HTML stores the bundle as this build cleans and packs it (the same
+    // bytes, unless the clean-up or the packing has changed since upload);
+    // the other formats keep their archive.
+    let storedArchive: Uint8Array | undefined;
+    switch (format) {
+      case "latex":
+        result = await runUploadPipeline({
+          archive: new Uint8Array(archive),
+          filename: existing.name,
+          maxRetries,
+          extractionPrompt: effectivePrompt || undefined,
+          maxExpandedBytes: settings.maxExpandedLatexBytes.value,
+        });
+        break;
+      case "docx":
+        result = await runDocxUploadPipeline({
+          archive: new Uint8Array(archive),
+          maxRetries,
+          extractionPrompt: effectivePrompt || undefined,
+          maxExpandedBytes: settings.maxExpandedLatexBytes.value,
+        });
+        break;
+      case "html": {
+        const html = await runHtmlUploadPipeline({
+          archive: new Uint8Array(archive),
+          maxRetries,
+          extractionPrompt: effectivePrompt || undefined,
+          maxExpandedBytes: settings.maxExpandedLatexBytes.value,
+          stored: true,
+        });
+        if (html.ok) storedArchive = html.originalArchive;
+        result = html;
+        break;
+      }
+      default:
+        format satisfies never;
+        return fail(res, unknownFormat());
+    }
+
+    if (!result.ok) {
+      logger.warn("CV re-extract-template rejected", {
+        cvDocumentId: req.params.id,
+        stage: result.stage,
+        attempts: result.attempts?.length ?? 0,
+      });
+      return fail(res, uploadFailureError(result));
+    }
+
+    // Preserve the user's existing personalBrief — re-extract recovers
+    // template/fields, but the brief is user-editable scratch and gets
+    // its own regenerate-brief endpoint.
+    const updated = await cvRepo.updateCvDocument(req.params.id, {
+      ...(storedArchive ? { originalArchive: storedArchive } : {}),
+      flattenedTex: result.flattenedTex,
+      fields: result.fields,
+      templatedTex: result.templatedTex,
+      defaultFieldValues: result.defaultFieldValues,
+      lastCompileStderr: result.compileStderr,
+      compileAttempts: result.compileAttempts,
+    });
+    if (!updated) return fail(res, notFound("CV document not found."));
+
+    logger.info("CV document re-extracted via template pipeline", {
+      cvDocumentId: req.params.id,
+      fieldCount: result.fields.length,
+      compileAttempts: result.compileAttempts,
+    });
+    ok(res, { cv: updated, attempts: result.attempts });
+  } catch (error) {
+    handleCvError(res, error);
+  }
+});
 
 /**
  * Stand-alone brief regeneration. Decoupled from re-extract so the
@@ -898,7 +892,7 @@ cvRouter.post(
  * prompt) against the persisted flattened tex and overwrites only the
  * `personal_brief` column.
  */
-cvRouter.post("/:id/regenerate-brief", async (req: Request, res: Response) => {
+cvRouter.post("/:id/regenerate-brief", async (req, res) => {
   try {
     const existing = await cvRepo.getCvDocumentById(req.params.id);
     if (!existing) return fail(res, notFound("CV document not found."));
@@ -921,7 +915,7 @@ cvRouter.post("/:id/regenerate-brief", async (req: Request, res: Response) => {
   }
 });
 
-cvRouter.delete("/:id", async (req: Request, res: Response) => {
+cvRouter.delete("/:id", async (req, res) => {
   try {
     const removed = await cvRepo.deleteCvDocument(req.params.id);
     if (removed === 0) return fail(res, notFound("CV document not found."));

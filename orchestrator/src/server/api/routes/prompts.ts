@@ -33,7 +33,7 @@ const updatePromptSchema = z.object({
 // loader's identifier charset.
 const NAME_PATTERN = /^[\w.-]+$/;
 
-function resolvePromptName(req: Request): string | null {
+function resolvePromptName(req: Request<{ name: string }>): string | null {
   const segment = req.params.name;
   if (!segment || !NAME_PATTERN.test(segment)) return null;
   return req.path.startsWith("/fragments/") ? `fragments/${segment}` : segment;
@@ -115,7 +115,10 @@ promptsRouter.post("/reload", async (req: Request, res: Response) => {
   }
 });
 
-async function handleGetPrompt(req: Request, res: Response): Promise<void> {
+async function handleGetPrompt(
+  req: Request<{ name: string }>,
+  res: Response,
+): Promise<void> {
   try {
     const name = resolvePromptName(req);
     if (!name) return fail(res, badRequest("Invalid prompt name"));
@@ -127,7 +130,10 @@ async function handleGetPrompt(req: Request, res: Response): Promise<void> {
   }
 }
 
-async function handlePutPrompt(req: Request, res: Response): Promise<void> {
+async function handlePutPrompt(
+  req: Request<{ name: string }>,
+  res: Response,
+): Promise<void> {
   try {
     const name = resolvePromptName(req);
     if (!name) return fail(res, badRequest("Invalid prompt name"));
@@ -166,7 +172,10 @@ async function handlePutPrompt(req: Request, res: Response): Promise<void> {
   }
 }
 
-async function handleResetPrompt(req: Request, res: Response): Promise<void> {
+async function handleResetPrompt(
+  req: Request<{ name: string }>,
+  res: Response,
+): Promise<void> {
   try {
     const name = resolvePromptName(req);
     if (!name) return fail(res, badRequest("Invalid prompt name"));

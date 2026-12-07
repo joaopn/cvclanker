@@ -653,6 +653,20 @@ describe("POST /api/jobs/actions — 5g action variants", () => {
     expect(stored?.suitabilityCategory).toBe("great_fit");
   });
 
+  it("PATCH with no body answers like an empty JSON object", async () => {
+    await seedJob({ id: "job-nobody", status: "discovered" });
+    const empty = await fetch(`${baseUrl}/api/jobs/job-nobody`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: "{}",
+    });
+    expect(empty.status).toBe(200);
+    const none = await fetch(`${baseUrl}/api/jobs/job-nobody`, {
+      method: "PATCH",
+    });
+    expect(none.status).toBe(200);
+  });
+
   it("GET /duplicates groups active-triage jobs by the board's posting id", async () => {
     // Grouping is on the board's own id, so the URLs carry it — one posting
     // seen under a country subdomain and bare. seedJob's default

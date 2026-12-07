@@ -8,7 +8,7 @@ export const extractorHealthRouter = Router();
 
 extractorHealthRouter.get(
   "/:source/health",
-  asyncRoute(async (req: Request, res: Response) => {
+  asyncRoute(async (req: Request<{ source: string }>, res: Response) => {
     const rawSource = req.params.source?.trim().toLowerCase() ?? "";
     if (!isExtractorSourceId(rawSource)) {
       return fail(res, notFound(`Extractor source not found: ${rawSource}`));
