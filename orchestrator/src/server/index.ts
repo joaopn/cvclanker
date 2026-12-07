@@ -66,7 +66,16 @@ async function startServer() {
     ? `http://localhost:${HOST_PORT}`
     : `http://localhost:${PORT}`;
 
-  app.listen(PORT, async () => {
+  app.listen(PORT, async (error?: Error) => {
+    // Express 5 hands a failed bind (e.g. the port is taken) to this callback
+    // instead of crashing; stop rather than run the scheduler with no server.
+    if (error) {
+      logger.error("Server failed to listen", {
+        error: sanitizeUnknown(error),
+      });
+      process.exit(1);
+    }
+
     console.log(`
 ╔═══════════════════════════════════════════════════════════╗
 ║                                                           ║

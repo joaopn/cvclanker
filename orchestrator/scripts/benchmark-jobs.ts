@@ -355,9 +355,13 @@ async function main() {
     ({ closeDb } = await import("@server/db/index"));
 
     const app = createApp();
-    server = await new Promise<import("node:http").Server>((resolveServer) => {
-      const nextServer = app.listen(0, () => resolveServer(nextServer));
-    });
+    server = await new Promise<import("node:http").Server>(
+      (resolveServer, rejectServer) => {
+        const nextServer = app.listen(0, (error?: Error) =>
+          error ? rejectServer(error) : resolveServer(nextServer),
+        );
+      },
+    );
 
     const capture = installConsoleCapture();
     restoreConsole = capture.restore;
