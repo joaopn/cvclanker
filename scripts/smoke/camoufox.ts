@@ -24,6 +24,9 @@ const NOT_OBSERVABLE: Record<string, string> = {
     "a switch on that offset; a page sees pixels, not the switch",
   "fonts:spacing_seed":
     "a random glyph-spacing seed; a page sees metrics, not the seed",
+  addons: "the add-on list Camoufox loads; a page cannot list add-ons",
+  "audio:seed": "a random audio noise seed; a page sees samples, not the seed",
+  "canvas:seed": "a random canvas noise seed; a page sees pixels, not the seed",
 };
 const knownGaps = JSON.parse(
   readFileSync(fixture("camoufox-known-gaps.json"), "utf8"),

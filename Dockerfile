@@ -140,20 +140,25 @@ RUN --mount=type=cache,target=/root/.cache/pip \
 FROM os-base AS camoufox
 
 ARG TARGETARCH
-ENV CAMOUFOX_VERSION=159.0
-ENV CAMOUFOX_RELEASE=beta.44
+ENV CAMOUFOX_VERSION=152.0.4
+ENV CAMOUFOX_RELEASE=beta.30
+ENV UBLOCK_VERSION=1.77.4
+ENV UBLOCK_FILE=5316374
 
 # Camoufox (Hiring Cafe and manual job import), one fixed release checked
 # against its SHA-256, laid out the way camoufox-js's CamoufoxFetcher.install()
 # leaves it: the zip extracted into ~/.cache/camoufox, version.json inside it,
-# then chmod -R 755. The zip carries the uBlock Origin add-on (addons/UBO).
+# then chmod -R 755. The zip carries no add-ons: uBlock Origin, one fixed
+# release from addons.mozilla.org checked against its SHA-256, is extracted
+# into addons/UBO, where camoufox-js looks before downloading the newest one.
 # Its own stage on os-base, so the download stays cached until this step or
 # os-base (base image, snapshot date, first package list) changes.
-# Anonymous GitHub fetch — no token plumbing into the build by design.
+# Anonymous fetches (GitHub, addons.mozilla.org) — no token plumbing into the
+# build by design.
 RUN set -eux; \
     case "${TARGETARCH}" in \
-        amd64) camoufox_arch="x86_64"; camoufox_sha256="2fb6566b9a4b6ad649d5e0dd800b83b658180ba36ff5e2bef86a28783763a727" ;; \
-        arm64) camoufox_arch="arm64"; camoufox_sha256="4e011e49359427fa9f462a60560730f562a2f87043f927bae3154310e98999ea" ;; \
+        amd64) camoufox_arch="x86_64"; camoufox_sha256="5720d45b894ce1770543de024c6f10d514b38be560fa2dc3226b3d8586caf672" ;; \
+        arm64) camoufox_arch="arm64"; camoufox_sha256="60447260af8bebdb0ec3f2aa72f687b879e5598367303de2e3fdbc7a5be8c124" ;; \
         *) echo "Unsupported TARGETARCH for Camoufox: ${TARGETARCH}" >&2; exit 1 ;; \
     esac; \
     curl --proto '=https' --tlsv1.2 -fsSL \
@@ -163,8 +168,13 @@ RUN set -eux; \
     python3 -m zipfile -e /tmp/camoufox.zip /root/.cache/camoufox; \
     printf '{"version":"%s","release":"%s"}' "${CAMOUFOX_VERSION}" "${CAMOUFOX_RELEASE}" \
         > /root/.cache/camoufox/version.json; \
+    curl --proto '=https' --tlsv1.2 -fsSL \
+        "https://addons.mozilla.org/firefox/downloads/file/${UBLOCK_FILE}/ublock_origin-${UBLOCK_VERSION}.xpi" \
+        -o /tmp/ublock.xpi; \
+    echo "5ffd52b863d5a02a639423e90252f7a7f8866c5599e360970f4d1f69dfc4b74a  /tmp/ublock.xpi" | sha256sum -c -; \
+    python3 -m zipfile -e /tmp/ublock.xpi /root/.cache/camoufox/addons/UBO; \
     chmod -R 755 /root/.cache/camoufox; \
-    rm -f /tmp/camoufox.zip
+    rm -f /tmp/camoufox.zip /tmp/ublock.xpi
 
 # The GeoIP database Hiring Cafe's `geoip: true` reads, one fixed release of
 # P3TERX/GeoLite.mmdb checked against its SHA-256, at the path camoufox-js
@@ -189,9 +199,12 @@ COPY extractors/startupjobs/package*.json ./extractors/startupjobs/
 COPY extractors/workingnomads/package*.json ./extractors/workingnomads/
 
 # Install Node dependencies with npm cache (dev deps needed for build).
+# Scripts run in `npm rebuild`, as in runtime-node-deps below.
 RUN --mount=type=cache,target=/root/.npm \
     npm ci --workspaces --include-workspace-root --include=dev \
-    --no-audit --no-fund --progress=false
+    --no-audit --no-fund --progress=false --ignore-scripts \
+    && rm node_modules/.package-lock.json \
+    && npm rebuild
 
 # Chromium headless shell for HTML-CV rendering (services/cv/html). Its system
 # libraries come from runtime-base; --with-deps here would reach the tools
@@ -234,10 +247,17 @@ COPY extractors/hiringcafe/package*.json ./extractors/hiringcafe/
 COPY extractors/startupjobs/package*.json ./extractors/startupjobs/
 COPY extractors/workingnomads/package*.json ./extractors/workingnomads/
 
-# Install production Node dependencies only.
+# Install production Node dependencies only. Install scripts run in `npm
+# rebuild` instead of `npm ci`: npm ci reads package fields from the lockfile,
+# which does not record better-sqlite3 13's `gypfile: false`, so it would
+# compile that package (with no compiler in this stage) instead of loading its
+# bundled binary. Removing the hidden lockfile makes rebuild read each
+# package's own package.json.
 RUN --mount=type=cache,target=/root/.npm \
     npm ci --workspaces --include-workspace-root --omit=dev \
-    --no-audit --no-fund --progress=false
+    --no-audit --no-fund --progress=false --ignore-scripts \
+    && rm node_modules/.package-lock.json \
+    && npm rebuild
 
 FROM os-base AS tectonic
 

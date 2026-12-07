@@ -1,22 +1,10 @@
 {
   "windows": {
-    "screen.availHeight": {
-      "bug": "B128",
-      "kind": "DIFFERS"
-    },
-    "window.outerWidth": {
-      "bug": "B128",
-      "kind": "DIFFERS"
-    },
-    "window.outerHeight": {
-      "bug": "B128",
-      "kind": "DIFFERS"
-    },
     "navigator.doNotTrack": {
       "bug": "B128",
       "kind": "DIFFERS"
     },
-    "window.history.length": {
+    "navigator.globalPrivacyControl": {
       "bug": "B128",
       "kind": "DIFFERS"
     },
@@ -67,23 +55,11 @@
     }
   },
   "macos": {
-    "screen.availTop": {
-      "bug": "B128",
-      "kind": "DIFFERS"
-    },
-    "screen.availHeight": {
-      "bug": "B128",
-      "kind": "DIFFERS"
-    },
-    "window.outerWidth": {
-      "bug": "B128",
-      "kind": "DIFFERS"
-    },
-    "window.outerHeight": {
-      "bug": "B128",
-      "kind": "DIFFERS"
-    },
     "navigator.doNotTrack": {
+      "bug": "B128",
+      "kind": "DIFFERS"
+    },
+    "navigator.globalPrivacyControl": {
       "bug": "B128",
       "kind": "DIFFERS"
     },
@@ -134,23 +110,11 @@
     }
   },
   "linux": {
-    "screen.availTop": {
-      "bug": "B128",
-      "kind": "DIFFERS"
-    },
-    "screen.availHeight": {
-      "bug": "B128",
-      "kind": "DIFFERS"
-    },
-    "window.outerWidth": {
-      "bug": "B128",
-      "kind": "DIFFERS"
-    },
-    "window.outerHeight": {
-      "bug": "B128",
-      "kind": "DIFFERS"
-    },
     "navigator.doNotTrack": {
+      "bug": "B128",
+      "kind": "DIFFERS"
+    },
+    "navigator.globalPrivacyControl": {
       "bug": "B128",
       "kind": "DIFFERS"
     },
