@@ -9,7 +9,7 @@ color_scheme: rs
 search_enabled: true
 heading_anchors: true
 mermaid:
-  version: "11.4.1"
+  version: "12.4.1"
 aux_links:
   "GitHub": ["https://github.com/joaopn/cvclanker"]
 gh_edit_link: true
