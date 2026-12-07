@@ -12,7 +12,7 @@
   },
   "devDependencies": {
     "@types/node": "24.19.4",
-    "typescript": "5.9.3"
+    "typescript": "7.0.2"
   },
   "optionalDependencies": {
     "impit-linux-x64-gnu": "0.1.5"

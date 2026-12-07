@@ -5,7 +5,7 @@
   "description": "Working Nomads extractor backed by the JSON search API",
   "devDependencies": {
     "@types/node": "24.19.4",
-    "typescript": "5.9.3"
+    "typescript": "7.0.2"
   },
   "scripts": {
     "check:types": "tsc --noEmit"

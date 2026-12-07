@@ -10,12 +10,11 @@
     "isolatedModules": true,
     "jsx": "react-jsx",
     "types": ["vitest/globals", "@testing-library/jest-dom/vitest", "vite/client"],
-    "baseUrl": ".",
     "paths": {
-      "@/*": ["src/*"],
-      "@server/*": ["src/server/*"],
-      "@infra/*": ["src/server/infra/*"],
-      "@client/*": ["src/client/*"],
+      "@/*": ["./src/*"],
+      "@server/*": ["./src/server/*"],
+      "@infra/*": ["./src/server/infra/*"],
+      "@client/*": ["./src/client/*"],
       "@shared/*": ["../shared/src/*"]
     }
   },
