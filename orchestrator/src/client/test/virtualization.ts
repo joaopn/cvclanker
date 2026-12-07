@@ -10,6 +10,8 @@ type WindowVirtualizerTestEnvironmentOptions = {
  * visible items. Stubs:
  *   - `window.innerHeight` (for window-mode virtualizers)
  *   - `HTMLElement.prototype.offsetHeight` for virtual-row elements
+ *   - `HTMLElement.prototype.clientHeight` for element-mode scroll
+ *     containers (virtual-core reads the viewport from it)
  *   - `HTMLElement.prototype.getBoundingClientRect` for element-mode
  *     scroll containers (those with `data-virtual-scroll-container="true"`)
  *   - `ResizeObserver` (no-op shim that fires once on observe with the
@@ -50,6 +52,14 @@ export const setupWindowVirtualizerTestEnvironment = (
         return viewportHeight;
       }
       return 0;
+    });
+
+  const clientHeightSpy = vi
+    .spyOn(HTMLElement.prototype, "clientHeight", "get")
+    .mockImplementation(function (this: HTMLElement) {
+      return this.dataset.virtualScrollContainer === "true"
+        ? viewportHeight
+        : 0;
     });
 
   const originalGetBoundingClientRect =
@@ -110,6 +120,7 @@ export const setupWindowVirtualizerTestEnvironment = (
 
   const cleanup = () => {
     offsetHeightSpy.mockRestore();
+    clientHeightSpy.mockRestore();
     Object.defineProperty(HTMLElement.prototype, "getBoundingClientRect", {
       configurable: true,
       value: originalGetBoundingClientRect,
