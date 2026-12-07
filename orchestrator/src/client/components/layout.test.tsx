@@ -58,7 +58,7 @@ const runButton = () =>
   screen.getByRole("button", { name: "Run pipeline", hidden: true });
 const showHandle = () => screen.queryByRole("button", { name: "Show top bar" });
 
-const TOGGLE_KEY = { key: "H", shiftKey: true };
+const TOGGLE_KEY = { key: "H", code: "KeyH", shiftKey: true };
 
 describe("PageHeader top bar visibility", () => {
   beforeEach(() => {

@@ -62,7 +62,7 @@ export function useHotkeys(
       };
     }
 
-    const unsubscribe = tinykeys(window, guarded);
+    const unsubscribe = tinykeys(window, guarded, { ignore: () => false });
     return unsubscribe;
   }, [enabled, bindingSignature]);
 }

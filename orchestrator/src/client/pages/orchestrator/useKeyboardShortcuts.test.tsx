@@ -56,7 +56,12 @@ const job = (id: string, employer = "Acme"): Job =>
 
 const press = (key: string) => {
   window.dispatchEvent(
-    new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true }),
+    new KeyboardEvent("keydown", {
+      key,
+      code: `Key${key.toUpperCase()}`,
+      bubbles: true,
+      cancelable: true,
+    }),
   );
 };
 
