@@ -13,7 +13,7 @@ const SAMPLE_BRIEF = "I'm Ada — I write algorithms.";
 const SAMPLE_TEX =
   "\\documentclass{article}\n\\begin{document}\nAda Lovelace\n\\end{document}\n";
 
-describe.sequential("CV API routes", () => {
+describe("CV API routes", () => {
   let server: Server;
   let baseUrl: string;
   let closeDb: () => void;

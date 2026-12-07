@@ -41,7 +41,7 @@ const DEFAULTS = {
   "basics.headline": "Analyst",
 };
 
-describe.sequential("PUT /api/cv/:id/template", () => {
+describe("PUT /api/cv/:id/template", () => {
   let server: Server;
   let baseUrl: string;
   let closeDb: () => void;

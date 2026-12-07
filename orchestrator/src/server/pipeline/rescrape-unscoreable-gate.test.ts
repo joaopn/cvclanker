@@ -46,7 +46,7 @@ vi.mock("./steps", () => ({
   })),
 }));
 
-describe.sequential("pipeline re-fetch of unscoreable jobs", () => {
+describe("pipeline re-fetch of unscoreable jobs", () => {
   let tempDir: string;
 
   beforeEach(async () => {

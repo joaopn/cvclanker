@@ -24,7 +24,7 @@ vi.mock("@server/services/llm/service", () => ({
 
 import { suggestOnboardingSearchTerms } from "@server/services/onboarding-search-terms";
 
-describe.sequential("Onboarding API routes", () => {
+describe("Onboarding API routes", () => {
   let server: Server;
   let baseUrl: string;
   let closeDb: () => void;

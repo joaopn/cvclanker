@@ -6,7 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const VALID_SECRET = "a-legacy-secret-that-is-at-least-32-chars-long";
 
-describe.sequential("legacy jwt-secret file import", () => {
+describe("legacy jwt-secret file import", () => {
   let tempDir: string;
 
   async function boot() {

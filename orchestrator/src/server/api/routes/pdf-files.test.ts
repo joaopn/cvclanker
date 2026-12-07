@@ -5,7 +5,7 @@ import { startServer, stopServer } from "./test-utils";
 const PDF_BYTES = Buffer.from("%PDF-1.7 fake body", "utf8");
 const DOCX_BYTES = Buffer.from("PK fake docx body", "latin1");
 
-describe.sequential("GET /pdfs/:filename", () => {
+describe("GET /pdfs/:filename", () => {
   let server: Server;
   let baseUrl: string;
   let closeDb: () => void;

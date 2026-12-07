@@ -11,7 +11,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
  * out looking like it was never applied to. This backfill stamps the rows that
  * already went through that hole, and must leave every never-applied row alone.
  */
-describe.sequential("applied_at backfill", () => {
+describe("applied_at backfill", () => {
   let tempDir: string;
   async function boot() {
     vi.resetModules();

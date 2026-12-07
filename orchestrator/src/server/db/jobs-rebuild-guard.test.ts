@@ -8,7 +8,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 // B87: the jobs rebuild copies the whole table, so it must run only when the
 // stored shape differs from the canonical one. A rebuild drops `jobs` and
 // with it every index on it, so a hand-made index is the witness.
-describe.sequential("jobs-table rebuild guard", () => {
+describe("jobs-table rebuild guard", () => {
   let tempDir: string;
 
   async function boot() {

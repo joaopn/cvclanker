@@ -4,7 +4,7 @@ import type { Profile } from "@shared/types";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { startServer, stopServer } from "./test-utils";
 
-describe.sequential("Search profiles API routes", () => {
+describe("Search profiles API routes", () => {
   let server: Server;
   let baseUrl: string;
   let closeDb: () => void;

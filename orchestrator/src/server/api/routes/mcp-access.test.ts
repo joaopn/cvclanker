@@ -4,7 +4,7 @@ import type { Server } from "node:http";
 import { afterEach, describe, expect, it } from "vitest";
 import { startServer, stopServer } from "./test-utils";
 
-describe.sequential("/api/mcp-access", () => {
+describe("/api/mcp-access", () => {
   let server: Server;
   let baseUrl: string;
   let closeDb: () => void;

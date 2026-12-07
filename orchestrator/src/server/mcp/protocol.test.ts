@@ -5,7 +5,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-describe.sequential("handleMcpMessage", () => {
+describe("handleMcpMessage", () => {
   let tempDir: string;
   let protocol: Awaited<typeof import("./protocol")>;
   let tools: Awaited<typeof import("./tools")>;

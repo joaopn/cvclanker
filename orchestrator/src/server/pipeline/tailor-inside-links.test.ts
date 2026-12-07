@@ -17,7 +17,7 @@ vi.mock("../services/cv-active", () => ({
 // summarizeJob hands the tailoring call the fields whose marker sits inside
 // a link, read from the HTML CV's template envelope, so a value carrying a
 // link is dropped there rather than failing the render.
-describe.sequential("summarizeJob — the link context on an HTML profile", () => {
+describe("summarizeJob — the link context on an HTML profile", () => {
   let tempDir: string;
   let jobId: string;
 

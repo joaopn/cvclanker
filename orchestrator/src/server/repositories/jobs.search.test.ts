@@ -24,7 +24,7 @@ type SeedJob = {
   suitabilityCategory?: SuitabilityCategory | null;
 };
 
-describe.sequential("jobs repository search", () => {
+describe("jobs repository search", () => {
   let tempDir: string;
   let jobsRepo: Awaited<typeof import("./jobs")>;
 

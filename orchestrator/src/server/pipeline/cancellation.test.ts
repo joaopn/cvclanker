@@ -69,7 +69,7 @@ vi.mock("./steps", () => ({
   })),
 }));
 
-describe.sequential("pipeline cancellation", () => {
+describe("pipeline cancellation", () => {
   let tempDir: string;
 
   beforeEach(async () => {

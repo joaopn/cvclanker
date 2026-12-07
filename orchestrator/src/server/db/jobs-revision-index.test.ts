@@ -9,7 +9,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 // poll. Without an index holding `updated_at` it reads every row in scope
 // (every row when unscoped), and `updated_at` is the last column of the row,
 // so any row too large for its page is read through its overflow chain.
-describe.sequential("jobs revision index", () => {
+describe("jobs revision index", () => {
   let tempDir: string;
 
   async function boot() {

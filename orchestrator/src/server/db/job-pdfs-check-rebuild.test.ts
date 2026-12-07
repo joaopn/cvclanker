@@ -25,7 +25,7 @@ const DOCX_JOB_PDFS_DDL = `CREATE TABLE job_pdfs (
    PRIMARY KEY (job_id, kind)
  )`;
 
-describe.sequential("job_pdfs kind-constraint rebuild", () => {
+describe("job_pdfs kind-constraint rebuild", () => {
   let tempDir: string;
 
   async function boot() {

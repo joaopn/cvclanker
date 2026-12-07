@@ -3,7 +3,7 @@ import type { Server } from "node:http";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { startServer, stopServer } from "./test-utils";
 
-describe.sequential("GET /api/stats", () => {
+describe("GET /api/stats", () => {
   let server: Server;
   let baseUrl: string;
   let closeDb: () => void;

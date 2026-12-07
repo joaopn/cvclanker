@@ -5,7 +5,7 @@ import { startServer, stopServer } from "./test-utils";
 
 // refresh-ats matches the job's keywords against the CV read as text: on an
 // HTML profile `<b>Apache</b> <b>Kafka</b>` matches "Apache Kafka".
-describe.sequential("POST /api/jobs/:id/refresh-ats — CV format", () => {
+describe("POST /api/jobs/:id/refresh-ats — CV format", () => {
   let server: Server;
   let baseUrl: string;
   let closeDb: () => void;

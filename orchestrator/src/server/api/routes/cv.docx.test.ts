@@ -88,7 +88,7 @@ function docxSuccess() {
   };
 }
 
-describe.sequential("CV docx route dispatch", () => {
+describe("CV docx route dispatch", () => {
   let server: Server;
   let baseUrl: string;
   let closeDb: () => void;

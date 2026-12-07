@@ -5,7 +5,7 @@ import { startServer, stopServer } from "./test-utils";
 
 // GET /api/jobs/:id reports the shape of the job's own tailored HTML source,
 // read from its stored copy by the same zip test /pdfs answers with.
-describe.sequential("GET /api/jobs/:id — tailoredSourceShape", () => {
+describe("GET /api/jobs/:id — tailoredSourceShape", () => {
   let server: Server;
   let baseUrl: string;
   let closeDb: () => void;

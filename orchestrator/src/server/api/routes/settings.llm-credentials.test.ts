@@ -18,7 +18,7 @@ vi.mock("@server/services/llm/service", () => ({
 
 import { startServer, stopServer } from "./test-utils";
 
-describe.sequential("Per-provider LLM credentials", () => {
+describe("Per-provider LLM credentials", () => {
   let server: Server;
   let baseUrl: string;
   let closeDb: () => void;

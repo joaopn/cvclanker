@@ -12,7 +12,7 @@ type JobStatusLiteral =
   | "skipped"
   | "closed";
 
-describe.sequential("getJobListItems employer filter", () => {
+describe("getJobListItems employer filter", () => {
   let tempDir: string;
   let db: Awaited<typeof import("../db/index")>["db"];
   let schema: Awaited<typeof import("../db/index")>["schema"];

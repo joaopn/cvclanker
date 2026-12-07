@@ -82,7 +82,7 @@ async function uploadProfile(
   });
 }
 
-describe.sequential("User profiles API routes", () => {
+describe("User profiles API routes", () => {
   let server: Server;
   let baseUrl: string;
   let closeDb: () => void;

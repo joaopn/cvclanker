@@ -13,7 +13,7 @@ type JobStatusLiteral =
   | "skipped"
   | "closed";
 
-describe.sequential("jobs repository duplicate groups", () => {
+describe("jobs repository duplicate groups", () => {
   let tempDir: string;
   let db: Awaited<typeof import("../db/index")>["db"];
   let schema: Awaited<typeof import("../db/index")>["schema"];

@@ -58,7 +58,7 @@ vi.mock("./steps", () => ({
  * `runPipeline` twice, in order, is the faithful shape of a chain here — and
  * the first leg is the one a real run reported as having no watermarks at all.
  */
-describe.sequential("pipeline scrape watermarks", () => {
+describe("pipeline scrape watermarks", () => {
   let tempDir: string;
 
   beforeEach(async () => {

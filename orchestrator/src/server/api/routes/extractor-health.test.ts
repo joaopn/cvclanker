@@ -31,7 +31,7 @@ function createRegistry(
   };
 }
 
-describe.sequential("Extractor health API routes", () => {
+describe("Extractor health API routes", () => {
   let server: Server;
   let baseUrl: string;
   let closeDb: () => void;

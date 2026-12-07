@@ -5,7 +5,7 @@ import { join } from "node:path";
 import Database from "better-sqlite3";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-describe.sequential("dead prompt cleanup", () => {
+describe("dead prompt cleanup", () => {
   let tempDir: string;
 
   async function boot() {

@@ -23,7 +23,7 @@ system: ""
 user: my custom scoring
 `;
 
-describe.sequential("prompts seed", () => {
+describe("prompts seed", () => {
   let tempDir: string;
   let promptsDir: string;
 

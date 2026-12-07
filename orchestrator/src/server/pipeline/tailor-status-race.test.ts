@@ -31,7 +31,7 @@ vi.mock("../services/cv-active", () => ({
  * The PDF is still saved either way — the work is not thrown away, only the
  * promotion is withheld.
  */
-describe.sequential("generateFinalPdf respects a status moved mid-tailor", () => {
+describe("generateFinalPdf respects a status moved mid-tailor", () => {
   let tempDir: string;
   let jobsRepo: Awaited<typeof import("../repositories/jobs")>;
   const CV_DOC_ID = "cv-doc-1";

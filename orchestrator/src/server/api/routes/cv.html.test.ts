@@ -71,7 +71,7 @@ function accepted() {
   };
 }
 
-describe.sequential("CV routes — HTML profile", () => {
+describe("CV routes — HTML profile", () => {
   let server: Server;
   let baseUrl: string;
   let closeDb: () => void;

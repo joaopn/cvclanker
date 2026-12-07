@@ -20,7 +20,7 @@ system: ""
 user: my scoring text
 `;
 
-describe.sequential("Prompts API routes", () => {
+describe("Prompts API routes", () => {
   let server: Server;
   let baseUrl: string;
   let closeDb: () => void;

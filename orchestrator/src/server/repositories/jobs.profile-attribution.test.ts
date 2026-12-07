@@ -6,7 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 // Runs the real migration against a throwaway DATA_DIR, so this also proves
 // the new profile_id column actually survives migrate on a fresh DB.
-describe.sequential("jobs repository profile attribution", () => {
+describe("jobs repository profile attribution", () => {
   let tempDir: string;
   let jobsRepo: Awaited<typeof import("./jobs")>;
 

@@ -46,7 +46,7 @@ vi.mock("@server/services/llm/rate-limit-budget", () => ({
   resetRateLimitBudget: (retries: unknown) => resetRateLimitBudget(retries),
 }));
 
-describe.sequential("scheduler pass", () => {
+describe("scheduler pass", () => {
   let tempDir: string;
   let scheduler: Awaited<typeof import("./index")>;
   let repo: Awaited<typeof import("@server/repositories/run-schedules")>;

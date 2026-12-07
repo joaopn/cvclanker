@@ -46,7 +46,7 @@ vi.mock("./steps", () => ({
   })),
 }));
 
-describe.sequential("pipeline auto-tailoring gate", () => {
+describe("pipeline auto-tailoring gate", () => {
   let tempDir: string;
 
   beforeEach(async () => {

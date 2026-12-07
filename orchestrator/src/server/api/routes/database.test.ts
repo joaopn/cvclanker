@@ -2,7 +2,7 @@ import type { Server } from "node:http";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { startServer, stopServer } from "./test-utils";
 
-describe.sequential("Database API routes", () => {
+describe("Database API routes", () => {
   let server: Server;
   let baseUrl: string;
   let closeDb: () => void;

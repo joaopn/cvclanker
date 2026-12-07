@@ -6,7 +6,7 @@ import { join } from "node:path";
 import type { UpdateJobInput } from "@shared/types";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-describe.sequential("reconcileTransientStatuses", () => {
+describe("reconcileTransientStatuses", () => {
   let tempDir: string;
   let jobsRepo: Awaited<typeof import("./jobs")>;
 

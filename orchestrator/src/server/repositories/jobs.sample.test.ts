@@ -7,7 +7,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const LONG_ENOUGH = "x".repeat(200);
 
-describe.sequential("getRandomScoreableJobs", () => {
+describe("getRandomScoreableJobs", () => {
   let tempDir: string;
   let db: Awaited<typeof import("../db/index")>["db"];
   let schema: Awaited<typeof import("../db/index")>["schema"];

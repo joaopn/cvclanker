@@ -3,7 +3,7 @@ import type { Server } from "node:http";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { startServer, stopServer } from "./test-utils";
 
-describe.sequential("POST /api/jobs/actions — 5g action variants", () => {
+describe("POST /api/jobs/actions — 5g action variants", () => {
   let server: Server;
   let baseUrl: string;
   let closeDb: () => void;
@@ -1220,7 +1220,7 @@ describe.sequential("POST /api/jobs/actions — 5g action variants", () => {
   });
 });
 
-describe.sequential("detached job action batches", () => {
+describe("detached job action batches", () => {
   let server: Server;
   let baseUrl: string;
   let closeDb: () => void;
@@ -1520,7 +1520,7 @@ describe.sequential("detached job action batches", () => {
   });
 });
 
-describe.sequential("GET /api/jobs — company in-flight hydration", () => {
+describe("GET /api/jobs — company in-flight hydration", () => {
   let server: Server;
   let baseUrl: string;
   let closeDb: () => void;

@@ -2,7 +2,7 @@ import type { Server } from "node:http";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { startServer, stopServer } from "./test-utils";
 
-describe.sequential("Manual jobs API routes", () => {
+describe("Manual jobs API routes", () => {
   let server: Server;
   let baseUrl: string;
   let closeDb: () => void;
@@ -94,7 +94,7 @@ describe.sequential("Manual jobs API routes", () => {
   });
 });
 
-describe.sequential("detached batch URL import", () => {
+describe("detached batch URL import", () => {
   let server: Server;
   let baseUrl: string;
   let closeDb: () => void;

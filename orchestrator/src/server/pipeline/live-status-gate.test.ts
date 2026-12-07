@@ -46,7 +46,7 @@ vi.mock("./steps", () => ({
   })),
 }));
 
-describe.sequential("pipeline live-status refresh gate", () => {
+describe("pipeline live-status refresh gate", () => {
   let tempDir: string;
 
   beforeEach(async () => {

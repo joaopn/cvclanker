@@ -47,7 +47,7 @@ vi.mock("./steps", () => ({
   })),
 }));
 
-describe.sequential("pipeline per-run auto-skip", () => {
+describe("pipeline per-run auto-skip", () => {
   let tempDir: string;
 
   beforeEach(async () => {

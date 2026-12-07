@@ -5,7 +5,7 @@ import { join } from "node:path";
 import Database from "better-sqlite3";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-describe.sequential("assistant chat tables", () => {
+describe("assistant chat tables", () => {
   let tempDir: string;
   let db: Database.Database;
 

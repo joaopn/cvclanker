@@ -35,7 +35,7 @@ function startOfUtcDay(date: Date): Date {
   );
 }
 
-describe.sequential("stats repository", () => {
+describe("stats repository", () => {
   let tempDir: string;
   let db: Awaited<typeof import("../db/index")>["db"];
   let schema: Awaited<typeof import("../db/index")>["schema"];

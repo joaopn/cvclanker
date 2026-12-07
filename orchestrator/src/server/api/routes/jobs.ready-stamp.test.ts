@@ -16,7 +16,7 @@ import { startServer, stopServer } from "./test-utils";
  * This is the route half (the schema has to ACCEPT `readyAt`, which it did not);
  * `client/lib/undo.ts` is what sends it.
  */
-describe.sequential("PATCH /api/jobs/:id — the ready mark", () => {
+describe("PATCH /api/jobs/:id — the ready mark", () => {
   let server: Server;
   let baseUrl: string;
   let closeDb: () => void;

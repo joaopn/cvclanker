@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-describe.sequential("processJob failure keeps the row in Tailoring", () => {
+describe("processJob failure keeps the row in Tailoring", () => {
   let tempDir: string;
 
   beforeEach(async () => {

@@ -5,7 +5,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-describe.sequential("listChatModels", () => {
+describe("listChatModels", () => {
   let tempDir: string;
   let models: Awaited<typeof import("./assistant-chat-models")>;
   let settingsRepo: Awaited<typeof import("../repositories/settings")>;

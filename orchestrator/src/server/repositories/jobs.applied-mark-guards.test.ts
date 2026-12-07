@@ -16,7 +16,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
  * otherwise act on. Each has a twin without the mark, so a guard widened into
  * "never touch this status" fails too.
  */
-describe.sequential("applied-mark guards on bulk and automatic sweeps", () => {
+describe("applied-mark guards on bulk and automatic sweeps", () => {
   let tempDir: string;
   let db: Awaited<typeof import("../db/index")>["db"];
   let schema: Awaited<typeof import("../db/index")>["schema"];

@@ -16,7 +16,7 @@ import { startServer, stopServer } from "./test-utils";
  * Applied date filter reads, so a silent re-date moved the row under that
  * filter too.
  */
-describe.sequential("POST /api/jobs/:id/apply — the permanent apply mark", () => {
+describe("POST /api/jobs/:id/apply — the permanent apply mark", () => {
   let server: Server;
   let baseUrl: string;
   let closeDb: () => void;

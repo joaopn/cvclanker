@@ -10,7 +10,7 @@ const REASON = "LaTeX compile failed: Misplaced alignment tab character &.";
 // B61: the jobs rebuild in migrate.ts must carry `tailoring_failure_reason`,
 // or a rebuild wipes the real cause of a failed tailor. The rebuild runs only
 // on a shape change, so the test makes one.
-describe.sequential("tailoring failure reason across a reboot", () => {
+describe("tailoring failure reason across a reboot", () => {
   let tempDir: string;
 
   async function boot() {

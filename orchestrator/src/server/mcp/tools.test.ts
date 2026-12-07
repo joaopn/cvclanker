@@ -6,7 +6,7 @@ import { join } from "node:path";
 import { sql } from "drizzle-orm";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-describe.sequential("MCP tools", () => {
+describe("MCP tools", () => {
   let tempDir: string;
   let tools: Awaited<typeof import("./tools")>;
   let jobsRepo: Awaited<typeof import("../repositories/jobs")>;

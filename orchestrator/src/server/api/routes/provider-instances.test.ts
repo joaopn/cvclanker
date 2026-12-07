@@ -8,7 +8,7 @@ vi.mock("@server/providers/apify/client", async (importActual) => ({
   runApifyActor: vi.fn(),
 }));
 
-describe.sequential("provider instance test route", () => {
+describe("provider instance test route", () => {
   let server: Server;
   let baseUrl: string;
   let closeDb: () => void;

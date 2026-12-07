@@ -46,7 +46,7 @@ function toolCall(name: string, args: unknown) {
   return { name, argumentsJson: JSON.stringify(args) };
 }
 
-describe.sequential("assistant chat turn", () => {
+describe("assistant chat turn", () => {
   let tempDir: string;
   let chat: Awaited<typeof import("./assistant-chat")>;
   let jobsRepo: Awaited<typeof import("../repositories/jobs")>;

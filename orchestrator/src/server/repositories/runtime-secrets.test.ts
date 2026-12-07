@@ -5,7 +5,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-describe.sequential("runtime secrets repository", () => {
+describe("runtime secrets repository", () => {
   let tempDir: string;
   let repo: Awaited<typeof import("./runtime-secrets")>;
 

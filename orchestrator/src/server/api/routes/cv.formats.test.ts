@@ -21,7 +21,7 @@ vi.mock("@server/services/cv/upload-pipeline", () => ({
 
 const HTML_PAGE = "<!doctype html><html><body><p>Jane Doe</p></body></html>";
 
-describe.sequential("CV route format branches", () => {
+describe("CV route format branches", () => {
   let server: Server;
   let baseUrl: string;
   let closeDb: () => void;

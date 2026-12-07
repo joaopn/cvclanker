@@ -18,7 +18,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
  * route, in `api/routes/jobs.apply.test.ts`. The explicit branch is now
  * caller-less and is the only way to move the mark.
  */
-describe.sequential("updateJob applied_at stamping", () => {
+describe("updateJob applied_at stamping", () => {
   let tempDir: string;
   let jobsRepo: Awaited<typeof import("./jobs")>;
 

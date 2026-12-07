@@ -14,7 +14,7 @@ const WEB_LOGIN_ENV = {
   JWT_SECRET: "an-explicit-jwt-secret-with-at-least-32-chars",
 };
 
-describe.sequential("POST /mcp", () => {
+describe("POST /mcp", () => {
   let server: Server;
   let baseUrl: string;
   let closeDb: () => void;

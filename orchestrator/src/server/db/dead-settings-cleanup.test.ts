@@ -12,7 +12,7 @@ const DEAD_KEYS = [
   "showSponsorInfo",
 ];
 
-describe.sequential("dead settings cleanup", () => {
+describe("dead settings cleanup", () => {
   let tempDir: string;
 
   async function boot() {

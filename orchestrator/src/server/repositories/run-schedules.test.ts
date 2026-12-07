@@ -7,7 +7,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 // Runs the real migration against a throwaway DATA_DIR, so this also proves the
 // new table and its CHECK constraints survive migrate on a fresh DB.
-describe.sequential("run schedules repository", () => {
+describe("run schedules repository", () => {
   let tempDir: string;
   let repo: Awaited<typeof import("./run-schedules")>;
 

@@ -22,7 +22,7 @@ vi.mock("@server/services/prompts", async (importOriginal) => ({
   }),
 }));
 
-describe.sequential("/api/chat", () => {
+describe("/api/chat", () => {
   let server: Server;
   let baseUrl: string;
   let closeDb: () => void;

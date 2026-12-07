@@ -9,7 +9,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
  * means "no extractors". Without the boot backfill, every Search Profile
  * holding an empty list would silently stop scraping.
  */
-describe.sequential("enabledSourceIds backfill", () => {
+describe("enabledSourceIds backfill", () => {
   let tempDir: string;
   let db: Awaited<typeof import("./index")>["db"];
   let schema: Awaited<typeof import("./index")>["schema"];

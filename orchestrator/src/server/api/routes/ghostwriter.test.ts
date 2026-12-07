@@ -144,7 +144,7 @@ vi.mock("@server/services/ghostwriter", () => ({
   })),
 }));
 
-describe.sequential("Ghostwriter API", () => {
+describe("Ghostwriter API", () => {
   let server: Server;
   let baseUrl: string;
   let closeDb: () => void;
