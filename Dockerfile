@@ -172,6 +172,7 @@ RUN set -eux; \
         "https://addons.mozilla.org/firefox/downloads/file/${UBLOCK_FILE}/ublock_origin-${UBLOCK_VERSION}.xpi" \
         -o /tmp/ublock.xpi; \
     echo "5ffd52b863d5a02a639423e90252f7a7f8866c5599e360970f4d1f69dfc4b74a  /tmp/ublock.xpi" | sha256sum -c -; \
+    test ! -e /root/.cache/camoufox/addons/UBO; \
     python3 -m zipfile -e /tmp/ublock.xpi /root/.cache/camoufox/addons/UBO; \
     chmod -R 755 /root/.cache/camoufox; \
     rm -f /tmp/camoufox.zip /tmp/ublock.xpi
@@ -203,8 +204,9 @@ COPY extractors/workingnomads/package*.json ./extractors/workingnomads/
 RUN --mount=type=cache,target=/root/.npm \
     npm ci --workspaces --include-workspace-root --include=dev \
     --no-audit --no-fund --progress=false --ignore-scripts \
-    && rm node_modules/.package-lock.json \
-    && npm rebuild
+    && mv node_modules/.package-lock.json /tmp/hidden-lock.json \
+    && npm rebuild \
+    && mv /tmp/hidden-lock.json node_modules/.package-lock.json
 
 # Chromium headless shell for HTML-CV rendering (services/cv/html). Its system
 # libraries come from runtime-base; --with-deps here would reach the tools
@@ -247,17 +249,19 @@ COPY extractors/hiringcafe/package*.json ./extractors/hiringcafe/
 COPY extractors/startupjobs/package*.json ./extractors/startupjobs/
 COPY extractors/workingnomads/package*.json ./extractors/workingnomads/
 
-# Install production Node dependencies only. Install scripts run in `npm
+# Install production Node dependencies only. Install scripts, and npm's
+# implicit `node-gyp rebuild` for packages with a binding.gyp, run in `npm
 # rebuild` instead of `npm ci`: npm ci reads package fields from the lockfile,
 # which does not record better-sqlite3 13's `gypfile: false`, so it would
-# compile that package (with no compiler in this stage) instead of loading its
-# bundled binary. Removing the hidden lockfile makes rebuild read each
-# package's own package.json.
+# compile that package (failing here, with no compiler) instead of loading its
+# bundled binary. With the hidden lockfile moved aside, rebuild reads each
+# package's own package.json; it is put back afterwards for later npm commands.
 RUN --mount=type=cache,target=/root/.npm \
     npm ci --workspaces --include-workspace-root --omit=dev \
     --no-audit --no-fund --progress=false --ignore-scripts \
-    && rm node_modules/.package-lock.json \
-    && npm rebuild
+    && mv node_modules/.package-lock.json /tmp/hidden-lock.json \
+    && npm rebuild \
+    && mv /tmp/hidden-lock.json node_modules/.package-lock.json
 
 FROM os-base AS tectonic
 
