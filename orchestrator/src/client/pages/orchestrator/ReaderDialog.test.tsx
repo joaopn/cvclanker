@@ -70,6 +70,7 @@ describe("ReaderDialog", () => {
     // Radix registers its outside-press listener on the next tick.
     await new Promise((resolve) => setTimeout(resolve, 0));
     fireEvent.pointerDown(document.body);
+    fireEvent.click(document.body);
     await waitFor(() =>
       expect(screen.queryByRole("dialog")).not.toBeInTheDocument(),
     );

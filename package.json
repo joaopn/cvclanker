@@ -16,6 +16,7 @@
   },
   "devDependencies": {
     "@types/node": "25.9.12",
+    "jsdom": "31.0.1",
     "knip": "6.53.0",
     "tsx": "4.23.15",
     "typescript": "7.0.2"
