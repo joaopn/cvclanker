@@ -8,10 +8,10 @@
     "camoufox-js": "0.8.5",
     "cvclanker-shared": "1.0.0",
     "playwright": "1.59.1",
-    "tsx": "4.21.0"
+    "tsx": "4.23.15"
   },
   "devDependencies": {
-    "@types/node": "24.10.13",
+    "@types/node": "24.19.4",
     "typescript": "5.9.3"
   },
   "optionalDependencies": {
