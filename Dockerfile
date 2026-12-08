@@ -325,6 +325,18 @@ COPY --from=python-deps /usr/local/lib/python3.13/dist-packages /usr/local/lib/p
 # Hiring Cafe and manual job import drive Camoufox, from its own cache below.
 COPY --from=node-deps /ms-playwright /ms-playwright
 COPY --from=camoufox /root/.cache/camoufox /root/.cache/camoufox
+# Fail the build unless the camoufox-js the app launches with accepts this
+# Camoufox, using the check camoufox-js itself runs at every launch.
+RUN node -e ' \
+    const dirs = ["/app/orchestrator", "/app/extractors/hiringcafe"]; \
+    const paths = new Set(dirs.map((d) => require.resolve("camoufox-js/dist/pkgman.js", { paths: [d] }))); \
+    (async () => { \
+      for (const p of paths) { \
+        const pkgman = await import(p); \
+        pkgman.launchPath(); \
+        console.log("camoufox-js at " + p + " accepts Camoufox " + pkgman.installedVerStr()); \
+      } \
+    })().catch((error) => { console.error(error.message); process.exit(1); });'
 
 # Copy built assets and runtime source code.
 COPY --from=client-build /app/orchestrator/dist ./orchestrator/dist
