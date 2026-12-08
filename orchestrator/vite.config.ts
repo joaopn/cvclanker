@@ -38,6 +38,7 @@ export default defineConfig({
     environment: "jsdom",
     setupFiles: "./src/setupTests.ts",
     pool: "forks",
+    execArgv: ["--no-experimental-webstorage"],
     testTimeout: 30_000,
     hookTimeout: 30_000,
     include: [
